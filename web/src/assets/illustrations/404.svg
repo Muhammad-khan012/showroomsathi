@@ -1,0 +1,7 @@
+<!-- 404 illustration -->
+<svg width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="300" fill="#F8FAFC" />
+  <text x="200" y="150" text-anchor="middle" font-family="system-ui" font-size="120" font-weight="bold" fill="#1E3A8A" opacity="0.1">404</text>
+  <path d="M150 200 L200 180 L250 200" stroke="#DC2626" strokeWidth="3" fill="none" strokeLinecap="round" />
+  <circle cx="200" cy="220" r="8" fill="#DC2626" />
+</svg>

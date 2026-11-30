@@ -1,0 +1,18 @@
+<!-- ShowroomSathi Logo - Stylized car silhouette with checkmark -->
+<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1E3A8A;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#2563eb;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Rounded background badge -->
+  <rect width="200" height="200" rx="40" fill="url(#brandGradient)" />
+  <!-- Car silhouette (white) -->
+  <path d="M130 90 L145 70 L160 70 L175 75 L175 110 L170 115 L165 120 L150 125 L140 125 L130 120 L125 115 L120 110 L120 90 Z" fill="white" opacity="0.95"/>
+  <!-- Wheels -->
+  <circle cx="135" cy="118" r="10" fill="#F59E0B" />
+  <circle cx="165" cy="118" r="10" fill="#F59E0B" />
+  <!-- Checkmark over car -->
+  <path d="M110 140 L125 155 L155 125" stroke="white" strokeWidth="8" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+</svg>

@@ -1,0 +1,7 @@
+<!-- Car silhouette placeholder - hatchback -->
+<svg width="400" height="250" viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="250" fill="#F1F5F9" />
+  <path d="M80 140 L120 100 L200 100 L280 130 L320 140 L320 180 L300 190 L100 190 L80 180 Z" fill="#CBD5E1" />
+  <circle cx="110" cy="185" r="14" fill="#94A3B8" />
+  <circle cx="290" cy="185" r="14" fill="#94A3B8" />
+</svg>

@@ -1,0 +1,20 @@
+{
+  "name": "showroomsathi",
+  "version": "1.0.0",
+  "description": "Bilingual Car Showroom Management System for Pakistan (FYP)",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "web"
+  ],
+  "scripts": {
+    "backend": "npm run dev -w backend",
+    "web": "npm run dev -w web",
+    "doctor": "npm run doctor -w backend",
+    "db:reset": "npm run prisma:migrate -w backend && npm run prisma:seed -w backend",
+    "test": "npm test -w backend && npm test -w web",
+    "verify": "npm run check:imports -w web && npm run check:i18n -w web && npm run typecheck -w web && npm run typecheck -w backend && npm run lint -w web && npm run lint -w backend && npm run test -w backend && npm run build -w web"
+  },
+  "author": "",
+  "license": "ISC"
+}

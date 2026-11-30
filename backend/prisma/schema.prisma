@@ -1,0 +1,796 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String
+  name          String
+  phone         String?
+  active        Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  deletedAt     DateTime?
+  showrooms     UserShowroom[]
+  auditLogs     AuditLog[]
+  createdById   String?
+  createdBy     User?          @relation("UserCreatedBy", fields: [createdById], references: [id])
+  createdUsers  User[]         @relation("UserCreatedBy")
+  leads         Lead[]
+  purchases     Purchase[]
+  sales         Sale[]
+  payments      Payment[]
+  expenses      Expense[]
+  notifications Notification[]
+  LeadFollowUp  LeadFollowUp[]
+
+  @@index([active])
+  @@index([deletedAt])
+}
+
+model UserShowroom {
+  id         String   @id @default(uuid())
+  userId     String
+  showroomId String
+  role       Role     @default(SALESMAN)
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  showroom   Showroom @relation(fields: [showroomId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, showroomId])
+  @@index([showroomId])
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  SALESMAN
+  ACCOUNTANT
+}
+
+model Showroom {
+  id               String            @id @default(uuid())
+  name             String
+  address          String?
+  phone            String?
+  logoUrl          String?
+  ntn              String?
+  invoiceFooter    String?
+  active           Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  deletedAt        DateTime?
+  users            UserShowroom[]
+  cars             Car[]
+  purchases        Purchase[]
+  sales            Sale[]
+  expenses         Expense[]
+  leads            Lead[]
+  bookings         Booking[]
+  payments         Payment[]
+  customers        Customer[]
+  employees        Employee[]
+  notifications    Notification[]
+  auditLogs        AuditLog[]
+  cheques          Cheque[]
+  ledgerEntries    LedgerEntry[]
+  installmentPlans InstallmentPlan[]
+  commissionRules  CommissionRule[]
+
+  @@index([active])
+  @@index([deletedAt])
+}
+
+model Car {
+  id               String                @id @default(uuid())
+  showroomId       String
+  make             String
+  model            String
+  variant          String?
+  year             Int
+  color            String?
+  engineCapacity   Int?
+  fuelType         String?
+  transmission     String?
+  mileage          Int?
+  chassisNo        String?
+  engineNo         String?
+  registrationNo   String?
+  registrationCity String?
+  registrationType RegistrationType      @default(REGISTERED)
+  assembly         AssemblyType          @default(LOCAL)
+  numberOfOwners   Int?                  @default(1)
+  conditionRating  Int?                  @default(1)
+  notes            String?
+  purchasePrice    Decimal               @db.Decimal(12, 2)
+  status           CarStatus             @default(IN_STOCK)
+  stockAddedAt     DateTime              @default(now())
+  photos           Json?
+  publicPageActive Boolean               @default(false)
+  publicPageSlug   String?
+  deletedAt        DateTime?
+  showroom         Showroom              @relation(fields: [showroomId], references: [id])
+  purchases        Purchase[]
+  sales            Sale[]
+  inspections      InspectionChecklist[]
+  carExpenses      CarExpense[]
+  documents        CarDocument[]
+  transferTracking TransferTracking[]
+  LeadCarMatch     LeadCarMatch[]
+  Booking          Booking[]
+
+  @@index([showroomId])
+  @@index([status])
+  @@index([stockAddedAt])
+  @@index([make, model, year])
+  @@index([deletedAt])
+}
+
+enum RegistrationType {
+  REGISTERED
+  OPEN_LETTER
+}
+
+enum AssemblyType {
+  LOCAL
+  IMPORTED
+}
+
+enum CarStatus {
+  IN_STOCK
+  BOOKED
+  SOLD
+  UNDER_REPAIR
+  CONSIGNMENT
+}
+
+model InspectionChecklist {
+  id        String   @id @default(uuid())
+  carId     String
+  score     Int
+  notes     String?
+  createdAt DateTime @default(now())
+  car       Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@index([carId])
+}
+
+model CarDocument {
+  id         String    @id @default(uuid())
+  carId      String
+  type       String
+  url        String
+  status     DocStatus @default(PENDING)
+  notes      String?
+  uploadedAt DateTime  @default(now())
+  car        Car       @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@index([carId])
+}
+
+enum DocStatus {
+  PENDING
+  SUBMITTED
+  COMPLETED
+}
+
+model Customer {
+  id                String             @id @default(uuid())
+  showroomId        String?
+  name              String
+  phone             String
+  cnic              String?
+  address           String?
+  type              CustomerType       @default(BUYER)
+  trustScore        Decimal?           @default(100.00) @db.Decimal(5, 2)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  deletedAt         DateTime?
+  showroom          Showroom?          @relation(fields: [showroomId], references: [id])
+  purchases         Purchase[]
+  sales             Sale[]
+  ledgerEntries     LedgerEntry[]
+  bookings          Booking[]
+  brokerPurchases   Purchase[]         @relation("BrokerPurchase")
+  brokerCommissions BrokerCommission[]
+  Payment           Payment[]
+  InstallmentPlan   InstallmentPlan[]
+
+  @@index([showroomId])
+  @@index([phone])
+  @@index([deletedAt])
+}
+
+enum CustomerType {
+  BUYER
+  SELLER
+  BROKER
+  BOTH
+}
+
+model Lead {
+  id           String         @id @default(uuid())
+  showroomId   String
+  name         String
+  phone        String
+  email        String?
+  budget       Decimal        @db.Decimal(12, 2)
+  make         String?
+  model        String?
+  year         Int?
+  source       LeadSource     @default(WALK_IN)
+  status       LeadStatus     @default(NEW)
+  assignedToId String?
+  notes        String?
+  followUpDate DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  deletedAt    DateTime?
+  showroom     Showroom       @relation(fields: [showroomId], references: [id])
+  assignedTo   User?          @relation(fields: [assignedToId], references: [id])
+  followUps    LeadFollowUp[]
+  matches      LeadCarMatch[]
+
+  @@index([showroomId])
+  @@index([status])
+  @@index([source])
+  @@index([deletedAt])
+}
+
+enum LeadSource {
+  WALK_IN
+  WHATSAPP
+  OLX
+  PAKWHEELS
+  FACEBOOK
+  REFERRAL
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  TEST_DRIVE
+  NEGOTIATION
+  WON
+  LOST
+}
+
+model LeadFollowUp {
+  id           String    @id @default(uuid())
+  leadId       String
+  userId       String
+  note         String
+  followUpDate DateTime?
+  createdAt    DateTime  @default(now())
+  lead         Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user         User      @relation(fields: [userId], references: [id])
+
+  @@index([leadId])
+  @@index([followUpDate])
+}
+
+model LeadCarMatch {
+  id        String   @id @default(uuid())
+  leadId    String
+  carId     String
+  score     Int
+  reason    String?
+  createdAt DateTime @default(now())
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  car       Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([carId])
+}
+
+model Booking {
+  id             String        @id @default(uuid())
+  showroomId     String
+  carId          String
+  customerId     String?
+  amount         Decimal       @db.Decimal(12, 2)
+  paymentType    PaymentMethod
+  paidAt         DateTime      @default(now())
+  validTill      DateTime
+  refunded       Boolean       @default(false)
+  refundedAt     DateTime?
+  adjusted       Boolean       @default(false)
+  adjustedSaleId String?
+  status         BookingStatus @default(ACTIVE)
+  notes          String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  showroom       Showroom      @relation(fields: [showroomId], references: [id])
+  car            Car           @relation(fields: [carId], references: [id])
+  customer       Customer?     @relation(fields: [customerId], references: [id])
+  sale           Sale?         @relation(fields: [adjustedSaleId], references: [id])
+
+  @@index([showroomId])
+  @@index([carId])
+  @@index([status])
+  @@index([validTill])
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  CHEQUE
+  JAZZCASH
+  EASYPAISA
+  PAY_ORDER
+  DEMAND_DRAFT
+}
+
+enum BookingStatus {
+  ACTIVE
+  EXPIRED
+  REFUNDED
+  ADJUSTED
+}
+
+model Purchase {
+  id                String             @id @default(uuid())
+  showroomId        String
+  carId             String
+  customerId        String
+  brokerId          String?
+  price             Decimal            @db.Decimal(12, 2)
+  date              DateTime           @default(now())
+  documentsReceived Boolean            @default(false)
+  notes             String?
+  createdById       String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  deletedAt         DateTime?
+  showroom          Showroom           @relation(fields: [showroomId], references: [id])
+  car               Car                @relation(fields: [carId], references: [id])
+  customer          Customer           @relation(fields: [customerId], references: [id])
+  broker            Customer?          @relation("BrokerPurchase", fields: [brokerId], references: [id])
+  createdBy         User               @relation(fields: [createdById], references: [id])
+  payments          Payment[]
+  brokerCommissions BrokerCommission[]
+
+  @@index([showroomId])
+  @@index([date])
+  @@index([deletedAt])
+}
+
+model Sale {
+  id               String            @id @default(uuid())
+  showroomId       String
+  carId            String
+  customerId       String
+  price            Decimal           @db.Decimal(12, 2)
+  discount         Decimal           @default(0) @db.Decimal(12, 2)
+  date             DateTime          @default(now())
+  notes            String?
+  createdById      String
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  deletedAt        DateTime?
+  showroom         Showroom          @relation(fields: [showroomId], references: [id])
+  car              Car               @relation(fields: [carId], references: [id])
+  customer         Customer          @relation(fields: [customerId], references: [id])
+  createdBy        User              @relation(fields: [createdById], references: [id])
+  payments          Payment[]
+  bookings         Booking[]
+  installmentPlans InstallmentPlan[]
+
+  @@index([showroomId])
+  @@index([date])
+  @@index([deletedAt])
+}
+
+model Payment {
+  id            String         @id @default(uuid())
+  showroomId    String
+  type          PaymentType
+  method        PaymentMethod
+  amount        Decimal        @db.Decimal(12, 2)
+  date          DateTime       @default(now())
+  saleId        String?
+  purchaseId    String?
+  installmentId String?
+  chequeId      String?
+  customerId    String?
+  notes         String?
+  createdById   String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  deletedAt     DateTime?
+  showroom      Showroom       @relation(fields: [showroomId], references: [id])
+  cheque        Cheque?        @relation(fields: [chequeId], references: [id])
+  customer      Customer?      @relation(fields: [customerId], references: [id])
+  installment   Installment?   @relation(fields: [installmentId], references: [id])
+  createdBy     User           @relation(fields: [createdById], references: [id])
+  purchase      Purchase?      @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  sale          Sale?          @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  @@index([showroomId])
+  @@index([date])
+  @@index([deletedAt])
+  @@index([saleId])
+  @@index([purchaseId])
+  @@index([installmentId])
+}
+
+enum PaymentType {
+  INCOME
+  EXPENSE
+}
+
+enum ReferenceType {
+  SALE
+  PURCHASE
+  INSTALLMENT
+  EXPENSE
+}
+
+model Cheque {
+  id            String       @id @default(uuid())
+  showroomId    String
+  chequeNo      String
+  bankName      String
+  accountNo     String?
+  amount        Decimal      @db.Decimal(12, 2)
+  chequeDate    DateTime
+  status        ChequeStatus @default(PENDING)
+  clearedDate   DateTime?
+  bouncedReason String?
+  notes         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  deletedAt     DateTime?
+  showroom      Showroom     @relation(fields: [showroomId], references: [id])
+  payments      Payment[]
+
+  @@index([showroomId])
+  @@index([status])
+  @@index([chequeDate])
+  @@index([deletedAt])
+}
+
+enum ChequeStatus {
+  PENDING
+  CLEARED
+  BOUNCED
+}
+
+model LedgerEntry {
+  id            String         @id @default(uuid())
+  showroomId    String
+  customerId    String
+  type          LedgerType
+  amount        Decimal        @db.Decimal(12, 2)
+  balance       Decimal        @db.Decimal(12, 2)
+  date          DateTime       @default(now())
+  referenceId   String?
+  referenceType ReferenceType?
+  notes         String?
+  createdAt     DateTime       @default(now())
+  deletedAt     DateTime?
+  showroom      Showroom       @relation(fields: [showroomId], references: [id])
+  customer      Customer       @relation(fields: [customerId], references: [id])
+
+  @@index([showroomId])
+  @@index([customerId])
+  @@index([date])
+  @@index([deletedAt])
+}
+
+enum LedgerType {
+  DEBIT
+  CREDIT
+}
+
+model InstallmentPlan {
+  id            String                @id @default(uuid())
+  showroomId    String
+  saleId        String
+  customerId    String
+  downPayment   Decimal               @db.Decimal(12, 2)
+  totalAmount   Decimal               @db.Decimal(12, 2)
+  months        Int
+  markupPercent Decimal?              @db.Decimal(5, 2)
+  monthlyAmount Decimal               @db.Decimal(12, 2)
+  startDate     DateTime
+  status        InstallmentPlanStatus @default(ACTIVE)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  deletedAt     DateTime?
+  showroom      Showroom              @relation(fields: [showroomId], references: [id])
+  sale          Sale                  @relation(fields: [saleId], references: [id])
+  customer      Customer              @relation(fields: [customerId], references: [id])
+  installments  Installment[]
+
+  @@index([showroomId])
+  @@index([saleId])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+enum InstallmentPlanStatus {
+  ACTIVE
+  COMPLETED
+  DEFAULTED
+  CLOSED
+}
+
+model Installment {
+  id            String            @id @default(uuid())
+  planId        String
+  installmentNo Int
+  dueDate       DateTime
+  amount        Decimal           @db.Decimal(12, 2)
+  paidAmount    Decimal           @default(0) @db.Decimal(12, 2)
+  paidAt        DateTime?
+  status        InstallmentStatus @default(PENDING)
+  penalty       Decimal           @default(0) @db.Decimal(12, 2)
+  notes         String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  plan          InstallmentPlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  payments      Payment[]
+
+  @@index([planId])
+  @@index([dueDate])
+}
+
+enum InstallmentStatus {
+  PENDING
+  PAID
+  OVERDUE
+}
+
+model Expense {
+  id          String       @id @default(uuid())
+  showroomId  String
+  category    String
+  amount      Decimal      @db.Decimal(12, 2)
+  date        DateTime     @default(now())
+  notes       String?
+  createdById String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  deletedAt   DateTime?
+  showroom    Showroom     @relation(fields: [showroomId], references: [id])
+  createdBy   User         @relation(fields: [createdById], references: [id])
+  carExpenses CarExpense[]
+
+  @@index([showroomId])
+  @@index([category])
+  @@index([date])
+  @@index([deletedAt])
+}
+
+model CarExpense {
+  id        String   @id @default(uuid())
+  carId     String
+  expenseId String?
+  category  String
+  amount    Decimal  @db.Decimal(12, 2)
+  date      DateTime @default(now())
+  notes     String?
+  createdAt DateTime @default(now())
+  car       Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+  expense   Expense? @relation(fields: [expenseId], references: [id])
+
+  @@index([carId])
+}
+
+model TransferTracking {
+  id                     String         @id @default(uuid())
+  carId                  String
+  status                 TransferStatus @default(PENDING)
+  tokenTaxStatus         DocStatus      @default(PENDING)
+  registrationBookStatus DocStatus      @default(PENDING)
+  smartCardStatus        DocStatus      @default(PENDING)
+  numberPlateStatus      DocStatus      @default(PENDING)
+  fileReceived           Boolean        @default(false)
+  cnidCopies             Boolean        @default(false)
+  transferLetter         Boolean        @default(false)
+  affidavit              Boolean        @default(false)
+  taxPaymentProof        Boolean        @default(false)
+  originalDocuments      Boolean        @default(false)
+  duplicateDocuments     Boolean        @default(false)
+  expiryReminderDate     DateTime?
+  notes                  String?
+  updatedAt              DateTime       @updatedAt
+  car                    Car            @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@index([carId])
+  @@index([status])
+  @@index([expiryReminderDate])
+}
+
+enum TransferStatus {
+  PENDING
+  SUBMITTED
+  COMPLETED
+}
+
+model Employee {
+  id          String           @id @default(uuid())
+  showroomId  String
+  userId      String?
+  name        String
+  phone       String
+  cnic        String?
+  role        String
+  salary      Decimal          @db.Decimal(12, 2)
+  active      Boolean          @default(true)
+  joinDate    DateTime
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  deletedAt   DateTime?
+  showroom    Showroom         @relation(fields: [showroomId], references: [id])
+  attendances Attendance[]
+  payrolls    Payroll[]
+  commissions CommissionRule[]
+
+  @@index([showroomId])
+  @@index([active])
+  @@index([deletedAt])
+}
+
+model Attendance {
+  id         String           @id @default(uuid())
+  employeeId String
+  date       DateTime         @default(now())
+  status     AttendanceStatus @default(PRESENT)
+  checkIn    DateTime?
+  checkOut   DateTime?
+  notes      String?
+  employee   Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, date])
+  @@index([employeeId])
+  @@index([date])
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  HALF_DAY
+}
+
+model Payroll {
+  id         String    @id @default(uuid())
+  employeeId String
+  month      Int
+  year       Int
+  baseSalary Decimal   @db.Decimal(12, 2)
+  advance    Decimal   @default(0) @db.Decimal(12, 2)
+  commission Decimal   @default(0) @db.Decimal(12, 2)
+  bonus      Decimal   @default(0) @db.Decimal(12, 2)
+  deductions Decimal   @default(0) @db.Decimal(12, 2)
+  netPay     Decimal   @db.Decimal(12, 2)
+  paid       Boolean   @default(false)
+  paidAt     DateTime?
+  createdAt  DateTime  @default(now())
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, month, year])
+  @@index([employeeId])
+  @@index([month, year])
+}
+
+model CommissionRule {
+  id         String         @id @default(uuid())
+  employeeId String
+  type       CommissionType @default(FIXED)
+  amount     Decimal        @db.Decimal(12, 2)
+  showroomId String
+  active     Boolean        @default(true)
+  createdAt  DateTime       @default(now())
+  employee   Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  showroom   Showroom       @relation(fields: [showroomId], references: [id])
+
+  @@index([employeeId])
+  @@index([showroomId])
+}
+
+enum CommissionType {
+  FIXED
+  PERCENT
+}
+
+model BrokerCommission {
+  id         String    @id @default(uuid())
+  brokerId   String
+  purchaseId String
+  amount     Decimal   @db.Decimal(12, 2)
+  paid       Boolean   @default(false)
+  paidAt     DateTime?
+  createdAt  DateTime  @default(now())
+  broker     Customer  @relation(fields: [brokerId], references: [id])
+  purchase   Purchase  @relation(fields: [purchaseId], references: [id])
+
+  @@index([brokerId])
+  @@index([paid])
+}
+
+model Notification {
+  id         String           @id @default(uuid())
+  showroomId String
+  userId     String?
+  title      String
+  message    String
+  type       NotificationType
+  read       Boolean          @default(false)
+  data       Json?
+  createdAt  DateTime         @default(now())
+  showroom   Showroom         @relation(fields: [showroomId], references: [id])
+  user       User?            @relation(fields: [userId], references: [id])
+
+  @@index([showroomId])
+  @@index([userId])
+  @@index([read])
+  @@index([createdAt])
+}
+
+enum NotificationType {
+  FOLLOW_UP
+  INSTALLMENT_DUE
+  TOKEN_EXPIRY
+  DOCUMENT_EXPIRY
+  CHEQUE_CLEARING
+  LEAD_MATCH
+  STOCK_AGING
+  SYSTEM
+}
+
+model AuditLog {
+  id         String    @id @default(uuid())
+  userId     String?
+  showroomId String?
+  action     String
+  entity     String
+  entityId   String
+  oldData    Json?
+  newData    Json?
+  createdAt  DateTime  @default(now())
+  user       User?     @relation(fields: [userId], references: [id])
+  showroom   Showroom? @relation(fields: [showroomId], references: [id])
+
+  @@index([showroomId])
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model SyncLog {
+  id          String        @id @default(uuid())
+  showroomId  String
+  clientId    String
+  operation   SyncOperation
+  entity      String
+  entityId    String
+  status      SyncStatus    @default(PENDING)
+  error       String?
+  createdAt   DateTime      @default(now())
+  processedAt DateTime?
+
+  @@index([showroomId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum SyncOperation {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+enum SyncStatus {
+  PENDING
+  PROCESSED
+  FAILED
+  CONFLICT
+}

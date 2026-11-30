@@ -1,0 +1,7 @@
+<!-- Empty state illustration - no installments -->
+<svg width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="300" fill="#F8FAFC" />
+  <rect x="120" y="100" width="160" height="80" fill="#1E3A8A" rx="8" opacity="0.15" />
+  <path d="M130 120 L150 140 L170 120 L190 140 L210 120" stroke="#1E3A8A" strokeWidth="3" fill="none" />
+  <circle cx="170" cy="140" r="8" fill="#1E3A8A" />
+</svg>

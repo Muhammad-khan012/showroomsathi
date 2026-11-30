@@ -1,0 +1,9 @@
+<!-- Empty state illustration - no leads -->
+<svg width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="300" fill="#F8FAFC" />
+  <path d="M150 140 L250 140 L250 180 L150 180 Z" fill="#F59E0B" opacity="0.2" />
+  <path d="M170 140 L190 160 L210 140" stroke="#F59E0B" strokeWidth="3" fill="none" />
+  <circle cx="200" cy="160" r="6" fill="#F59E0B" opacity="0.6" />
+  <path d="M200 200 L200 240" stroke="#1E3A8A" strokeWidth="4" fill="none" />
+  <circle cx="200" cy="240" r="10" fill="#1E3A8A" />
+</svg>
