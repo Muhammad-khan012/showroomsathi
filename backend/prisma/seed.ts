@@ -36,7 +36,7 @@ async function main() {
   });
 
   // 2. Create Users (Owner, Manager, Salesman, Accountant)
-  const passwordHash = await bcrypt.hash('password123', 10);
+  const passwordHash = await bcrypt.hash('Showroom@2026!', 10);
 
   const roles: Role[] = ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'];
   for (const role of roles) {

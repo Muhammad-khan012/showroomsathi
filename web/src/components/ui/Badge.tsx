@@ -1,8 +1,8 @@
 import * as React from 'react';
 
-export interface BadgeProps extends React.SpanHTMLAttributes<HTMLSpanElement> {
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: 'success' | 'danger' | 'warning' | 'primary' | 'gray';
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 export const Badge = ({ variant = 'gray', className = '', children, ...props }: BadgeProps) => {

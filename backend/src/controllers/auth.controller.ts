@@ -9,6 +9,11 @@ const registerSchema = z.object({
   password: z.string().min(6),
   name: z.string().min(2),
   phone: z.string().optional(),
+  // First showroom (created during registration)
+  showroomName: z.string().min(2).optional(),
+  showroomAddress: z.string().optional(),
+  showroomPhone: z.string().optional(),
+  city: z.string().optional(),
 });
 
 const loginSchema = z.object({
@@ -34,11 +39,50 @@ export async function register(req: Request, res: Response) {
         name: data.name,
         phone: data.phone,
         active: true,
+        showrooms: data.showroomName
+          ? {
+              create: {
+                showroom: {
+                  create: {
+                    name: data.showroomName,
+                    address: data.showroomAddress,
+                    phone: data.showroomPhone,
+                  },
+                },
+                role: 'OWNER',
+              },
+            }
+          : undefined,
+      },
+      include: {
+        showrooms: { include: { showroom: true } },
       },
     });
 
+    // Resolve role/showroom for the token (same shape as login)
+    const userShowroom = user.showrooms?.[0];
+
+    const payload = {
+      userId: user.id,
+      email: user.email,
+      role: userShowroom?.role || 'OWNER',
+      showroomId: userShowroom?.showroomId,
+    };
+
+    const accessToken = signAccessToken(payload);
+    const refreshToken = signRefreshToken(payload);
+
     res.status(201).json({
-      user: { id: user.id, email: user.email, name: user.name },
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: payload.role,
+        showroomId: payload.showroomId,
+        showroomName: userShowroom?.showroom?.name,
+      },
+      accessToken,
+      refreshToken,
     });
   } catch (err) {
     if (err instanceof z.ZodError) {

@@ -1,8 +1,7 @@
-import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatCard } from '../../components/ui/StatCard';
 import { Card } from '../../components/ui/Card';
-import { Activity, Package, DollarSign } from 'lucide-react';
+import { Activity, Package, DollarSign, AlertCircle } from 'lucide-react';
 import { formatPKR } from '../../lib/utils';
 
 const DashboardPage = () => {

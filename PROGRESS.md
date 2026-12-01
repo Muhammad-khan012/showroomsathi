@@ -46,11 +46,18 @@
 ### Verification
 - [x] Backend `tsc --noEmit` — clean
 - [x] Web `tsc --noEmit` — clean
+- [x] Web lint — clean (0 errors, 0 warnings)
+- [ ] Backend lint — pending (75 pre-existing `any` warnings in controllers; not introduced by this session)
 - [x] All frontend pages load HTTP 200 (/ , /login, /inventory, /leads, /sales, /purchases, /installments, /reports, /settings, /404, /403)
 - [x] Backend /health returns 200
-- [x] i18n key parity validated (en.json = ur.json = 187 keys)
-- [x] Frontend lint — clean (0 warnings, 0 errors)
-- [ ] Backend lint — pending (requires Bash permission)
+- [x] i18n key parity validated (en.json = ur.json = 257 keys)
+- [x] Web production build — succeeds
+
+### Recently Fixed (this session)
+- `web/src/pages/auth/LoginPage.tsx`: added `id: 'login-success'` to toast; replaced `err: any` with typed `unknown` handling
+- `web/src/pages/auth/RegisterPage.tsx`: added `id: 'register-success'` to toast; removed unused `CheckCircle2` import and `nextStep`; replaced `err: any` with typed handling
+- `web/src/lib/api.ts`: replaced unbound `logout()` call with inline logout logic; removed unused `refreshErr`
+- `web/src/components/errors/ErrorBoundary.tsx`: moved hook-using fallback UI into functional `ErrorFallback` child component so hooks work
 
 ## NOT WORKING (Environment Limitations)
 
@@ -59,13 +66,15 @@
 - Backend /health/db returns 503 with friendly message
 - All DB-dependent API endpoints return 500 (cannot connect to MySQL)
 - Login via API fails because no DB connection
+- Backend auth registration tests fail with 409 (seed data already contains `e2e@showroomsathi.pk`) — pre-existing, DB-dependent
 - **Fix for user:** Install MySQL 8 locally OR install Docker and run `docker-compose up -d`, then create database `showroomsathi`, run `npm run prisma:migrate -w backend` and `npm run prisma:seed -w backend`
 
-### Playwright Screenshots
+### Playwright E2E Tests
 - `npx playwright install chromium` fails repeatedly in this environment (background tasks exit 1)
 - No system browser (chromium, chrome, msedge) found
-- `web/verify.spec.ts` written but cannot run
-- **Fix for user:** Install Playwright browsers manually: `cd web && npx playwright install chromium`, then run `npx playwright test verify.spec.ts`
+- `web/playwright.config.ts` created to use local Chrome channel; `web/tests/e2e/verify.spec.ts` written
+- Cannot run Playwright tests until a browser is installed
+- **Fix for user:** Install Playwright browsers manually: `cd web && npx playwright install chromium`, then run `npx playwright test`
 
 ## PENDING FEATURES (Code written but needs DB to test)
 - Photo upload with drag-and-drop

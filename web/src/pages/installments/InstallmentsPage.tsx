@@ -1,9 +1,9 @@
-import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../components/ui/Card';
 import { StatCard } from '../../components/ui/StatCard';
 import { Plus } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { Badge } from '../../components/ui/Badge';
 import { formatPKR } from '../../lib/utils';
 
 const InstallmentsPage = () => {

@@ -1,10 +1,17 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense } from 'react';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ToastProvider } from './components/ui/Toast';
 import { AuthProvider } from './components/auth/AuthContext';
 import { AuthGuard } from './components/auth/AuthGuard';
 import { ShellLayout } from './components/layout/ShellLayout';
+import { ErrorBoundary } from './components/errors/ErrorBoundary';
+import { ErrorPage } from './pages/errors/ErrorPage';
 
 // Pages
 const LandingPage = React.lazy(() => import('./pages/public/LandingPage'));
@@ -35,36 +42,42 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ToastProvider>
-          <Router>
-            <div className="antialiased text-text">
-              <Routes>
-                {/* Public routes */}
-                <Route path="/" element={<LandingPage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
-                <Route path="/c/:publicId" element={<PublicCarPage />} />
+          <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <ErrorBoundary>
+              <div className="antialiased text-text">
+                <Suspense fallback={<div className="min-h-screen bg-surface p-6" />}>
+                  <Routes>
+                    {/* Public routes */}
+                    <Route path="/" element={<LandingPage />} />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                    <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+                    <Route path="/c/:publicId" element={<PublicCarPage />} />
 
-                {/* Protected routes */}
-                <Route element={<AuthGuard />}>
-                  <Route element={<ShellLayout />}>
-                    <Route path="dashboard" element={<DashboardPage />} />
-                    <Route path="inventory" element={<InventoryPage />} />
-                    <Route path="leads" element={<LeadsPage />} />
-                    <Route path="sales" element={<SalesPage />} />
-                    <Route path="purchases" element={<PurchasesPage />} />
-                    <Route path="installments" element={<InstallmentsPage />} />
-                    <Route path="reports" element={<ReportsPage />} />
-                    <Route path="settings" element={<SettingsPage />} />
-                  </Route>
-                  <Route path="403" element={<ForbiddenPage />} />
-                </Route>
+                    {/* Error routes */}
+                    <Route path="404" element={<NotFoundPage />} />
+                    <Route path="error" element={<ErrorPage />} />
+                    <Route path="*" element={<Navigate to="/404" replace />} />
 
-                <Route path="404" element={<NotFoundPage />} />
-                <Route path="*" element={<Navigate to="/404" replace />} />
-              </Routes>
-            </div>
+                    {/* Protected routes */}
+                    <Route element={<AuthGuard />}>
+                      <Route element={<ShellLayout />}>
+                        <Route path="dashboard" element={<DashboardPage />} />
+                        <Route path="inventory" element={<InventoryPage />} />
+                        <Route path="leads" element={<LeadsPage />} />
+                        <Route path="sales" element={<SalesPage />} />
+                        <Route path="purchases" element={<PurchasesPage />} />
+                        <Route path="installments" element={<InstallmentsPage />} />
+                        <Route path="reports" element={<ReportsPage />} />
+                        <Route path="settings" element={<SettingsPage />} />
+                      </Route>
+                      <Route path="403" element={<ForbiddenPage />} />
+                    </Route>
+                  </Routes>
+                </Suspense>
+              </div>
+            </ErrorBoundary>
           </Router>
         </ToastProvider>
       </AuthProvider>

@@ -121,7 +121,6 @@ const LeadsPage = () => {
                   <td className="px-4 py-3 text-sm text-[#0F172A]">{lead.name}</td>
                   <td className="px-4 py-3 text-sm text-gray-600">{lead.phone}</td>
                   <td className="px-4 py-3 text-sm text-gray-600">{formatPKR(lead.budget)}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{lead.make}</td>
                   <td className="px-4 py-3 text-sm text-gray-500">{lead.status}</td>
                   <td className="px-4 py-3 text-sm text-gray-500">{t('edit')}</td>
                 </tr>

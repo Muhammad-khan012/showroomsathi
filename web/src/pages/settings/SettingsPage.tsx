@@ -7,7 +7,8 @@ import { Switch } from '../../components/ui/Switch';
 import { Avatar } from '../../components/ui/Avatar';
 
 const SettingsPage = () => {
-  const { t, i18n: i18nInstance, language } = useTranslation();
+  const { t, i18n: i18nInstance } = useTranslation();
+const language = i18nInstance.language || 'en';
   const [darkMode, setDarkMode] = React.useState(false);
 
   return (

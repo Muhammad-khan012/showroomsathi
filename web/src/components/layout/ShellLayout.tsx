@@ -19,7 +19,7 @@ const MENU_ITEMS = [
 ];
 
 interface ShellLayoutProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 export const ShellLayout = ({ children }: ShellLayoutProps) => {

@@ -70,44 +70,50 @@ function useToast() {
 
   React.useEffect(() => {
     listeners.add(setToastState);
-    return () => listeners.delete(setToastState);
+    return () => {
+      listeners.delete(setToastState);
+    };
   }, []);
 
   return { toast, toasts: toastState.toasts, dismiss };
 }
 
 const ToastProvider = ({ children }: { children: React.ReactNode }) => {
-  return <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none">
-    {state.toasts.map((t) => {
-      const icons: Record<string, React.ElementType> = {
-        default: Bell,
-        destructive: AlertTriangle,
-        success: CheckCircle,
-      };
-      const Icon = icons[t.variant || 'default'];
-      return (
-        <div
-          key={t.id}
-          className="pointer-events-auto w-full max-w-xs rounded-xl border bg-white p-4 shadow-lg animate-in slide-in-from-right-4 duration-200"
-        >
-          <div className="flex gap-3">
-            <Icon className="h-5 w-5 shrink-0" />
-            <div className="flex-1">
-              {t.title && <h4 className="font-semibold text-[#0F172A]">{t.title}</h4>}
-              {t.description && <p className="text-sm text-gray-600">{t.description}</p>}
-            </div>
-            <button
-              onClick={() => dismiss(t.id)}
-              className="ml-2 text-gray-400 hover:text-gray-900"
+  return (
+    <>
+      <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none">
+        {state.toasts.map((t) => {
+          const icons: Record<string, React.ElementType> = {
+            default: Bell,
+            destructive: AlertTriangle,
+            success: CheckCircle,
+          };
+          const Icon = icons[t.variant || 'default'];
+          return (
+            <div
+              key={t.id}
+              className="pointer-events-auto w-full max-w-xs rounded-xl border bg-white p-4 shadow-lg animate-in slide-in-from-right-4 duration-200"
             >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      );
-    })}
-    {children}
-  </div>;
+              <div className="flex gap-3">
+                <Icon className="h-5 w-5 shrink-0" />
+                <div className="flex-1">
+                  {t.title && <h4 className="font-semibold text-[#0F172A]">{t.title}</h4>}
+                  {t.description && <p className="text-sm text-gray-600">{t.description}</p>}
+                </div>
+                <button
+                  onClick={() => dismiss(t.id)}
+                  className="ml-2 text-gray-400 hover:text-gray-900"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {children}
+    </>
+  );
 };
 
-export { ToastProvider, useToast, TOAST_LIMIT };
+export { ToastProvider, useToast, toast, TOAST_LIMIT };

@@ -15,7 +15,7 @@ export const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50" onClick={onClose} />
       <div className="fixed inset-0 z-50 overflow-y-auto">
         <div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-          <div className="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg" tabIndex="-1">
+          <div className="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg" tabIndex={-1}>
             <div className="bg-[#1E3A8A] px-4 py-5 sm:px-6 sm:rounded-t-2xl">
               <h3 className="text-lg font-semibold text-white">{title}</h3>
             </div>
