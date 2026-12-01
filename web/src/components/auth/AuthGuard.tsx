@@ -1,13 +1,13 @@
 import * as React from 'react';
 import { useAuth } from '../auth/AuthContext';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 
 export interface AuthGuardProps {
   children?: React.ReactNode;
   allowedRoles?: string[];
 }
 
-export const AuthGuard = ({ children, allowedRoles }: AuthGuardProps) => {
+export const AuthGuard = ({ allowedRoles }: AuthGuardProps) => {
   const { user, isLoading, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -24,7 +24,7 @@ export const AuthGuard = ({ children, allowedRoles }: AuthGuardProps) => {
     return null;
   }
 
-  return <>{children}</>;
+  return <Outlet />;
 };
 
 export default AuthGuard;

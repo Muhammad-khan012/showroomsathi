@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { getLanguageDir } from '../../i18n';
 import { useTranslation } from 'react-i18next';
 import { LayoutDashboard, ShoppingCart, Car, DollarSign, Globe, Moon, Calendar, UserCheck, BarChart3, Settings, Menu, LogOut, X, Bell } from 'lucide-react';
@@ -22,7 +22,7 @@ interface ShellLayoutProps {
   children?: React.ReactNode;
 }
 
-export const ShellLayout = ({ children }: ShellLayoutProps) => {
+export const ShellLayout = ({}: ShellLayoutProps) => {
   const { user, logout } = useAuth();
   const { t, i18n: i18nInstance } = useTranslation();
   const navigate = useNavigate();
@@ -210,7 +210,7 @@ export const ShellLayout = ({ children }: ShellLayoutProps) => {
           </div>
         </div>
 
-        {children}
+        <Outlet />
       </div>
     </div>
   );
