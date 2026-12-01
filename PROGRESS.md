@@ -62,18 +62,18 @@
 ## NOT WORKING (Environment Limitations)
 
 ### MySQL Database
-- MySQL is NOT installed on this machine and Docker is NOT available
-- Backend /health/db returns 503 with friendly message
-- All DB-dependent API endpoints return 500 (cannot connect to MySQL)
-- Login via API fails because no DB connection
+- MySQL runs via XAMPP on this PC; backend /health/db returns 503 with a friendly message until MySQL is started
+- All DB-dependent API endpoints return 500 (cannot connect to MySQL) while MySQL is stopped
+- Login via API fails because no DB connection while MySQL is stopped
 - Backend auth registration tests fail with 409 (seed data already contains `e2e@showroomsathi.pk`) — pre-existing, DB-dependent
-- **Fix for user:** Install MySQL 8 locally OR install Docker and run `docker-compose up -d`, then create database `showroomsathi`, run `npm run prisma:migrate -w backend` and `npm run prisma:seed -w backend`
+- **Fix for user:** Start MySQL via XAMPP, create database `showroomsathi`, run `npm run prisma:migrate -w backend` and `npm run prisma:seed -w backend`
+- **Backend tests:** must NOT run until they use a separate `showroomsathi_test` database (do not run against `showroomsathi`). Do not run backend tests, `npm run verify`, `db:reset` or any seed until that is in place.
 
 ### Playwright E2E Tests
+- Google Chrome and Microsoft Edge are installed on this PC
 - `npx playwright install chromium` fails repeatedly in this environment (background tasks exit 1)
-- No system browser (chromium, chrome, msedge) found
 - `web/playwright.config.ts` created to use local Chrome channel; `web/tests/e2e/verify.spec.ts` written
-- Cannot run Playwright tests until a browser is installed
+- Cannot run Playwright tests until a Playwright browser is installed
 - **Fix for user:** Install Playwright browsers manually: `cd web && npx playwright install chromium`, then run `npx playwright test`
 
 ## PENDING FEATURES (Code written but needs DB to test)
