@@ -30,6 +30,32 @@ interface LeadListItem {
   createdAt: string;
 }
 
+interface CreateLeadData {
+  name: string;
+  phone: string;
+  email?: string;
+  budget: number;
+  make?: string;
+  model?: string;
+  source: string;
+  status: string;
+  notes?: string;
+  followUpDate?: string;
+}
+
+interface UpdateLeadData {
+  name: string;
+  phone: string;
+  email?: string;
+  budget: number;
+  make?: string;
+  model?: string;
+  source: string;
+  status: string;
+  notes?: string;
+  followUpDate?: string;
+}
+
 const LeadsPage = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -39,19 +65,19 @@ const LeadsPage = () => {
   const [editLead, setEditLead] = React.useState<LeadListItem | null>(null);
   const [viewLead, setViewLead] = React.useState<LeadListItem | null>(null);
 
-  const { data, isLoading, error, refetch } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery<{ leads: LeadListItem[] }>({
     queryKey: ['leads', search, statusFilter],
     queryFn: async () => {
-      const params: any = {};
+      const params: Record<string, string> = {};
       if (search) params.search = search;
       if (statusFilter) params.status = statusFilter;
       const res = await api.get('/leads', { params });
-      return res.data.leads || [];
+      return { leads: res.data.leads || [] };
     },
   });
 
   const createLeadMutation = useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: CreateLeadData) => {
       const res = await api.post('/leads', data);
       return res.data;
     },
@@ -68,7 +94,7 @@ const LeadsPage = () => {
   });
 
   const updateLeadMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: any }) => {
+    mutationFn: async ({ id, data }: { id: string; data: UpdateLeadData }) => {
       const res = await api.patch(`/leads/${id}`, data);
       return res.data;
     },
@@ -86,7 +112,7 @@ const LeadsPage = () => {
   const handleCreateLead = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const data: any = {
+    const data: CreateLeadData = {
       name: formData.get('name') as string,
       phone: formData.get('phone') as string,
       email: formData.get('email') as string || '',
@@ -105,7 +131,7 @@ const LeadsPage = () => {
     e.preventDefault();
     if (!editLead) return;
     const formData = new FormData(e.currentTarget);
-    const data: any = {
+    const data: UpdateLeadData = {
       name: formData.get('name') as string,
       phone: formData.get('phone') as string,
       email: formData.get('email') as string || '',
@@ -120,7 +146,7 @@ const LeadsPage = () => {
     updateLeadMutation.mutate({ id: editLead.id, data });
   };
 
-  const leads = data || [];
+  const leads: LeadListItem[] = data?.leads || [];
 
   if (isLoading) {
     return (
