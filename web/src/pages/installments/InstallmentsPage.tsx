@@ -55,7 +55,7 @@ interface CreateInstallmentPlanData {
 
 interface SaleOption {
   id: string;
-  customer: { name: string };
+  customer: { id: string; name: string };
   car: { make: string; model: string; year: number };
   price: number;
 }
@@ -156,6 +156,16 @@ const InstallmentsPage = () => {
     };
     createPlanMutation.mutate(data);
   };
+
+  // Auto-fill customer and total amount when sale is selected
+  const [selectedSale, setSelectedSale] = React.useState<SaleOption | null>(null);
+
+  React.useEffect(() => {
+    const sale = sales.find(s => s.id === selectedSale?.id);
+    if (sale) {
+      // The form will be auto-filled via defaultValue, so we just track the selection
+    }
+  }, [selectedSale]);
 
   const handlePayInstallment = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -335,6 +345,15 @@ const InstallmentsPage = () => {
                 label: `${s.customer.name} - ${s.car.make} ${s.car.model} ${s.car.year} (${formatPKR(s.price)})`,
               }))}
               placeholder={t('selectSale') || 'Select a sale'}
+              onChange={(e) => {
+                const saleId = e.target.value;
+                const sale = sales.find(s => s.id === saleId);
+                if (sale) {
+                  setSelectedSale(sale);
+                } else {
+                  setSelectedSale(null);
+                }
+              }}
             />
           </div>
           <div>
@@ -343,6 +362,7 @@ const InstallmentsPage = () => {
               id="customerId"
               name="customerId"
               required
+              defaultValue={selectedSale?.customer?.id}
               options={customers.map(c => ({
                 value: c.id,
                 label: `${c.name} (${c.phone})`,
@@ -353,7 +373,7 @@ const InstallmentsPage = () => {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('totalAmount') || 'Total Amount'}</label>
-              <Input id="totalAmount" name="totalAmount" type="number" required min="0" step="1000" placeholder="0" />
+              <Input id="totalAmount" name="totalAmount" type="number" required min="0" step="1000" defaultValue={selectedSale?.price || 0} />
             </div>
             <div>
               <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('downPayment') || 'Down Payment'}</label>

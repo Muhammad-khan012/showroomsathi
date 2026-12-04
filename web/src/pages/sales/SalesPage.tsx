@@ -198,14 +198,13 @@ const SalesPage = () => {
           title={t('todaySales')}
           value={formatPKR(todaySalesAmount)}
           trend="up"
-          trendValue="+12%"
+          trendValue={monthSalesAmount > 0 ? `+${((todaySalesAmount / monthSalesAmount) * 100).toFixed(0)}%` : undefined}
           color="green"
         />
         <StatCard
           title={t('monthSales')}
           value={formatPKR(monthSalesAmount)}
           trend="up"
-          trendValue="+8%"
           color="green"
         />
         <StatCard

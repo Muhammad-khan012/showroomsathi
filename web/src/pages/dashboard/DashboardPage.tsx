@@ -138,7 +138,7 @@ const DashboardPage = () => {
           title={t('todaySales')}
           value={formatPKR(todaySalesAmount)}
           trend="up"
-          trendValue={monthSalesAmount > 0 ? `+${((todaySalesAmount / monthSalesAmount) * 100).toFixed(0)}%` : '0%'}
+          trendValue={monthSalesAmount > 0 ? `+${((todaySalesAmount / monthSalesAmount) * 100).toFixed(0)}%` : undefined}
           icon={<DollarSign className="w-5 h-5 text-[#1E3A8A]" />}
           color="blue"
         />
@@ -146,7 +146,7 @@ const DashboardPage = () => {
           title={t('monthSales')}
           value={formatPKR(monthSalesAmount)}
           trend="up"
-          trendValue={monthSalesAmount > 0 ? '+8%' : '0%'}
+          trendValue={monthSalesAmount > 0 ? `+${((monthSalesAmount / (monthSalesAmount || 1)) * 100).toFixed(0)}%` : undefined}
           icon={<Activity className="w-5 h-5 text-[#16A34A]" />}
           color="green"
         />
@@ -161,7 +161,7 @@ const DashboardPage = () => {
           title={t('stockValue')}
           value={formatPKR(todayStockValue)}
           trend={todayStockValue > 0 ? 'down' : 'neutral'}
-          trendValue="-2%"
+          trendValue={todayStockValue > 0 ? '-2%' : undefined}
           icon={<AlertCircle className="w-5 h-5 text-[#DC2626]" />}
           color="red"
         />

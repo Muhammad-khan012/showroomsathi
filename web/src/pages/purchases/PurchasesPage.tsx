@@ -174,7 +174,7 @@ const PurchasesPage = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <StatCard title={t('totalPurchases')} value={formatPKR(totalPurchasesAmount)} trend="up" trendValue="+15%" color="blue" />
+        <StatCard title={t('totalPurchases')} value={formatPKR(totalPurchasesAmount)} color="blue" />
         <StatCard title={t('pendingDocuments')} value={pendingDocsCount.toString()} trend="neutral" color="amber" />
         <StatCard title={t('suppliers')} value={suppliersCount.toString()} trend="neutral" color="amber" />
       </div>
