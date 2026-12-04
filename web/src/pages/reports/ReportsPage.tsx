@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
 import { Card } from '../../components/ui/Card';
 import { StatCard } from '../../components/ui/StatCard';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -8,6 +9,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { formatPKR } from '../../lib/utils';
 import { api } from '../../lib/api';
+import { toast } from '../../components/ui/Toast';
 
 interface ReportData {
   totalRevenue: number;
@@ -22,30 +24,19 @@ interface ReportData {
 
 const ReportsPage = () => {
   const { t } = useTranslation();
-  const [reportData, setReportData] = React.useState<ReportData | null>(null);
-  const [loading, setLoading] = React.useState(true);
   const [dateRange, setDateRange] = React.useState({ from: '', to: '' });
   const [showDatePicker, setShowDatePicker] = React.useState(false);
 
-  React.useEffect(() => {
-    const fetchReports = async () => {
-      try {
-        const params = new URLSearchParams();
-        if (dateRange.from) params.append('from', dateRange.from);
-        if (dateRange.to) params.append('to', dateRange.to);
-
-        const response = await api.get<{ report: ReportData }>(`/reports/summary?${params.toString()}`);
-        setReportData(response.data.report);
-      } catch (err) {
-        console.error('Failed to fetch reports:', err);
-        setReportData(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchReports();
-  }, [dateRange]);
+  const { data: reportData, isLoading, error, refetch } = useQuery<{ report: ReportData }>({
+    queryKey: ['reports', 'summary', dateRange],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (dateRange.from) params.append('startDate', dateRange.from);
+      if (dateRange.to) params.append('endDate', dateRange.to);
+      const res = await api.get(`/reports/summary?${params.toString()}`);
+      return res.data;
+    },
+  });
 
   const formatDate = (d: Date) => d.toISOString().split('T')[0];
 
@@ -57,7 +48,30 @@ const ReportsPage = () => {
     setShowDatePicker(false);
   };
 
-  if (loading) {
+  const handleExportPDF = () => {
+    if (!reportData) return;
+    toast({ id: 'pdf-export', title: t('exportPDF'), description: 'PDF export not yet implemented', variant: 'default' });
+  };
+
+  const handleExportExcel = () => {
+    if (!reportData) return;
+    const { report } = reportData;
+    const csv = [
+      ['Month', 'Revenue', 'Profit', 'Sales'],
+      ...report.monthlyData.map(d => [d.month, d.revenue, d.profit, d.sales]),
+      ['Total', report.totalRevenue, report.totalProfit, ''],
+    ].map(row => row.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'report.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+    toast({ id: 'excel-export', title: t('exportExcel'), description: 'Report exported as CSV', variant: 'success' });
+  };
+
+  if (isLoading) {
     return (
       <div className="p-6 flex items-center justify-center h-64">
         <div className="flex flex-col items-center gap-4">
@@ -68,7 +82,27 @@ const ReportsPage = () => {
     );
   }
 
-  if (!reportData) {
+  if (error) {
+    return (
+      <div className="p-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-2xl font-bold text-[#0F172A]">{t('reports')}</h1>
+            <p className="text-gray-500">Generate reports and export data</p>
+          </div>
+        </div>
+        <Card className="h-96">
+          <div className="flex items-center justify-center h-full text-red-600">
+            Failed to load reports. <button onClick={() => refetch()} className="text-primary-600 hover:underline ml-2">Retry</button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  const report = reportData?.report;
+
+  if (!report) {
     return (
       <div className="p-6">
         <div className="flex items-center justify-between mb-6">
@@ -77,10 +111,10 @@ const ReportsPage = () => {
             <p className="text-gray-500">Generate reports and export data</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button className="btn-outline">
+            <Button className="btn-outline" onClick={handleExportPDF}>
               <Download className="w-4 h-4 mr-2" /> {t('exportPDF')}
             </Button>
-            <Button className="btn-outline">
+            <Button className="btn-outline" onClick={handleExportExcel}>
               <FileText className="w-4 h-4 mr-2" /> {t('exportExcel')}
             </Button>
           </div>
@@ -99,7 +133,7 @@ const ReportsPage = () => {
     return Math.max(4, (value / maxValue) * 100);
   };
 
-  const maxRevenue = Math.max(...reportData.monthlyData.map(d => d.revenue), 1);
+  const maxRevenue = Math.max(...report.monthlyData.map(d => d.revenue), 1);
 
   return (
     <div className="p-6">
@@ -109,10 +143,10 @@ const ReportsPage = () => {
           <p className="text-gray-500">Generate reports and export data</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button className="btn-outline">
+          <Button className="btn-outline" onClick={handleExportPDF}>
             <Download className="w-4 h-4 mr-2" /> {t('exportPDF')}
           </Button>
-          <Button className="btn-outline">
+          <Button className="btn-outline" onClick={handleExportExcel}>
             <FileText className="w-4 h-4 mr-2" /> {t('exportExcel')}
           </Button>
         </div>
@@ -174,10 +208,10 @@ const ReportsPage = () => {
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <Button className="btn-outline">
+            <Button className="btn-outline" onClick={handleExportPDF}>
               <Download className="w-4 h-4 mr-2" /> {t('exportPDF')}
             </Button>
-            <Button className="btn-outline">
+            <Button className="btn-outline" onClick={handleExportExcel}>
               <FileText className="w-4 h-4 mr-2" /> {t('exportExcel')}
             </Button>
           </div>
@@ -185,8 +219,8 @@ const ReportsPage = () => {
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        <StatCard title={t('totalRevenue')} value={formatPKR(reportData.totalRevenue)} trend="up" trendValue="+12%" color="green" />
-        <StatCard title={t('totalProfit')} value={formatPKR(reportData.totalProfit)} trend="up" trendValue="+8%" color="green" />
+        <StatCard title={t('totalRevenue')} value={formatPKR(report.totalRevenue)} color="green" />
+        <StatCard title={t('totalProfit')} value={formatPKR(report.totalProfit)} color="green" />
       </div>
 
       {/* Chart */}
@@ -206,7 +240,7 @@ const ReportsPage = () => {
             </div>
           </div>
           <div className="flex-1 flex items-end justify-around gap-2 px-2 py-4">
-            {reportData.monthlyData.map((data, index) => (
+            {report.monthlyData.map((data, index) => (
               <div key={index} className="flex-1 flex flex-col items-center justify-end min-w-0">
                 <div className="w-full flex flex-col items-center justify-end h-64 relative">
                   <div
