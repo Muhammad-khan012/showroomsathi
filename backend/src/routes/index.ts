@@ -16,6 +16,7 @@ import reportRoutes from './report.routes';
 import notificationRoutes from './notification.routes';
 import auditRoutes from './audit.routes';
 import syncRoutes from './sync.routes';
+import customerRoutes from './customer.routes';
 
 const router = express.Router();
 
@@ -36,6 +37,7 @@ router.use('/reports', reportRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/audit', auditRoutes);
 router.use('/sync', syncRoutes);
+router.use('/customers', customerRoutes);
 
 // Health check
 router.get('/health', (req, res) => {
