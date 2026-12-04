@@ -6,7 +6,7 @@
 | 2 | Sales | ~~Hardcoded stat cards (245000, 1850000, 8), Add/View buttons not wired~~ | `web/src/pages/sales/SalesPage.tsx:63-66,57-59,106` | Yes (`/sales` GET/POST) | No | P0 |
 | 3 | Purchases | ~~Hardcoded stat cards (12500000, 3, 12), Add/View buttons not wired~~ | `web/src/pages/purchases/PurchasesPage.tsx:63-66,57-59,106` | Yes (`/purchases` GET/POST) | No | P0 |
 | 4 | Inventory | ~~Add/Export/Download buttons not wired; no modal for add car~~ | `web/src/pages/inventory/InventoryPage.tsx:89-94,136-138` | Yes (`/cars` GET/POST) | No | P0 |
-| 5 | Leads | "Make" column shows `lead.status` instead of make; Edit/View buttons dead | `web/src/pages/leads/LeadsPage.tsx:106,124-125` | Yes (`/leads` GET/POST) | No | P0 |
+| 5 | Leads | ~~"Make" column shows `lead.status` instead of make; Edit/View buttons dead~~ | `web/src/pages/leads/LeadsPage.tsx:106,124-125` | Yes (`/leads` GET/POST) | No | P0 |
 | 6 | Installments | Entirely hardcoded (8, 3, 345000, 3 rows), Pay button dead | `web/src/pages/installments/InstallmentsPage.tsx:25-28,45-59` | Yes (`/installments` GET/POST) | No | P0 |
 | 7 | Reports | Export PDF/Excel buttons dead; chart is custom bar not real lib | `web/src/pages/reports/ReportsPage.tsx:80-85,112-117,193-228` | Yes (`/reports/summary`) | No | P1 |
 | 8 | Settings | Dark mode not persisted; Logo upload missing; Save calls no API | `web/src/pages/settings/SettingsPage.tsx:12,48,86` | Partial (`/showroom` PATCH) | No | P1 |
