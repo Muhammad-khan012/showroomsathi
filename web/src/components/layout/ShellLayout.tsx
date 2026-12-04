@@ -8,7 +8,7 @@ import { Badge } from '../ui/Badge';
 import { useAuth } from '../auth/AuthContext';
 
 const MENU_ITEMS = [
-  { key: 'dashboard', label: 'dashboard', labelUr: 'ڈیش بورڈ', path: '/', icon: LayoutDashboard, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
+  { key: 'dashboard', label: 'dashboard', labelUr: 'ڈیش بورڈ', path: '/dashboard', icon: LayoutDashboard, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
   { key: 'inventory', label: 'inventory', labelUr: 'انوینٹری', path: '/inventory', icon: Car, roles: ['OWNER', 'MANAGER', 'SALESMAN'] },
   { key: 'leads', label: 'leads', labelUr: 'لیڈز', path: '/leads', icon: UserCheck, roles: ['OWNER', 'MANAGER', 'SALESMAN'] },
   { key: 'sales', label: 'sales', labelUr: 'فروخت', path: '/sales', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
@@ -73,8 +73,10 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
           <Menu className="w-6 h-6" />
         </button>
         <div className="flex items-center gap-2">
-          <img src="/src/assets/logo-mark.svg" alt="Logo" className="h-8 w-8" />
-          <span className="font-bold text-xl tracking-tight">ShowroomSathi</span>
+          <button onClick={() => navigate('/dashboard')} className="flex items-center gap-2 hover:opacity-80 transition-opacity" aria-label="Go to dashboard">
+            <img src="/src/assets/logo-mark.svg" alt="Logo" className="h-8 w-8" />
+            <span className="font-bold text-xl tracking-tight">ShowroomSathi</span>
+          </button>
         </div>
         <button onClick={toggleLang} className="text-sm font-medium text-gray-600">
           {language === 'en' ? 'اردو' : 'EN'}
@@ -84,8 +86,10 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
       {/* Desktop sidebar */}
       <aside className={`hidden md:flex flex-col w-64 border-r border-gray-200 bg-white shadow-sm fixed inset-y-0 left-0 z-20`}>
         <div className="p-6 border-b border-gray-100 flex items-center gap-3">
-          <img src="/src/assets/logo.svg" alt="Logo" className="h-10 w-10" />
-          <span className="font-bold text-xl tracking-tight">ShowroomSathi</span>
+          <button onClick={() => navigate('/dashboard')} className="flex items-center gap-3 hover:opacity-80 transition-opacity" aria-label="Go to dashboard">
+            <img src="/src/assets/logo.svg" alt="Logo" className="h-10 w-10" />
+            <span className="font-bold text-xl tracking-tight">ShowroomSathi</span>
+          </button>
         </div>
         <nav className="flex-1 px-4 py-4 space-y-1">
           {menuItems.map((item) => {
@@ -128,8 +132,10 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
       <div className={`fixed inset-y-0 left-0 z-30 w-64 bg-white shadow-xl transform transition-transform duration-300 md:hidden ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="px-4 py-4 border-b flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <img src="/src/assets/logo-mark.svg" alt="Logo" className="h-8 w-8" />
-            <span className="font-bold text-xl tracking-tight">ShowroomSathi</span>
+            <button onClick={() => { navigate('/dashboard'); setMobileMenuOpen(false); }} className="flex items-center gap-2 hover:opacity-80 transition-opacity" aria-label="Go to dashboard">
+              <img src="/src/assets/logo-mark.svg" alt="Logo" className="h-8 w-8" />
+              <span className="font-bold text-xl tracking-tight">ShowroomSathi</span>
+            </button>
           </div>
           <button onClick={() => setMobileMenuOpen(false)} className="text-gray-400 hover:text-gray-900">
             <X className="w-5 h-5" />
@@ -171,8 +177,10 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2">
-              <img src="/src/assets/logo.svg" alt="Logo" className="h-8 w-8" />
-              <span className="font-bold text-xl tracking-tight">ShowroomSathi</span>
+              <button onClick={() => navigate('/dashboard')} className="flex items-center gap-2 hover:opacity-80 transition-opacity" aria-label="Go to dashboard">
+                <img src="/src/assets/logo.svg" alt="Logo" className="h-8 w-8" />
+                <span className="font-bold text-xl tracking-tight">ShowroomSathi</span>
+              </button>
             </div>
           </div>
 
