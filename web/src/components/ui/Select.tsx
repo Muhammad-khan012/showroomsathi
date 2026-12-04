@@ -4,11 +4,12 @@ import { ChevronDown } from 'lucide-react';
 export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
   error?: string;
+  placeholder?: string;
   options: { value: string; label: string }[];
 }
 
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className = '', label, error, options, ...props }, ref) => (
+  ({ className = '', label, error, placeholder, options, ...props }, ref) => (
     <div className="w-full">
       {label && <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{label}</label>}
       <select
@@ -18,6 +19,11 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         } ${className}`}
         {...props}
       >
+        {placeholder && (
+          <option value="" disabled>
+            {placeholder}
+          </option>
+        )}
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
