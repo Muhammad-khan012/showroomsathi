@@ -79,3 +79,56 @@ export async function getStockAgingReport(req: Request, res: Response) {
 
   res.json({ stockAging: aging, totalInStock: cars.length });
 }
+
+export async function getSummaryReport(req: Request, res: Response) {
+  const showroomId = (req as any).user?.showroomId;
+  if (!showroomId) return res.status(400).json({ error: 'Showroom ID required' });
+
+  const { startDate, endDate } = req.query;
+  const where: any = { showroomId, deletedAt: null };
+  if (startDate) where.date = { gte: new Date(startDate as string) };
+  if (endDate) where.date = { ...where.date, lte: new Date(endDate as string) };
+
+  const [sales, purchases, cars] = await Promise.all([
+    prisma.sale.findMany({ where, include: { car: true } }),
+    prisma.purchase.findMany({ where, include: { car: true } }),
+    prisma.car.findMany({ where: { showroomId, deletedAt: null } }),
+  ]);
+
+  const revenue = sales.reduce((sum, s) => sum + Number(s.price), 0);
+  const cost = purchases.reduce((sum, p) => sum + Number(p.price), 0);
+  const profit = revenue - cost;
+
+  // Monthly data for the last 12 months
+  const monthlyData = [];
+  for (let i = 11; i >= 0; i--) {
+    const monthStart = new Date();
+    monthStart.setMonth(monthStart.getMonth() - i);
+    monthStart.setDate(1);
+    monthStart.setHours(0, 0, 0, 0);
+
+    const monthEnd = new Date(monthStart);
+    monthEnd.setMonth(monthEnd.getMonth() + 1);
+
+    const monthSales = sales.filter(s => new Date(s.date) >= monthStart && new Date(s.date) < monthEnd);
+    const monthPurchases = purchases.filter(p => new Date(p.date) >= monthStart && new Date(p.date) < monthEnd);
+
+    const monthRevenue = monthSales.reduce((sum, s) => sum + Number(s.price), 0);
+    const monthCost = monthPurchases.reduce((sum, p) => sum + Number(p.price), 0);
+
+    monthlyData.push({
+      month: monthStart.toLocaleString('default', { month: 'short', year: '2-digit' }),
+      revenue: monthRevenue,
+      profit: monthRevenue - monthCost,
+      sales: monthSales.length,
+    });
+  }
+
+  res.json({
+    report: {
+      totalRevenue: revenue,
+      totalProfit: profit,
+      monthlyData,
+    },
+  });
+}
