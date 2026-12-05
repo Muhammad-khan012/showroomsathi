@@ -15,7 +15,7 @@ async function test() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       email: 'test@example.com',
-      password: 'password123',
+      password: 'Showroom@2026!',
       name: 'Test User'
     })
   });
@@ -25,7 +25,7 @@ async function test() {
   const login = await fetch(`${API_BASE}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'test@example.com', password: 'password123' })
+    body: JSON.stringify({ email: 'test@example.com', password: 'Showroom@2026!' })
   });
   const loginData = await login.json();
   console.log('Login status:', login.status);

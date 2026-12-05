@@ -41,8 +41,12 @@ export async function listSales(req: Request, res: Response) {
 
 export async function getSale(req: Request, res: Response) {
   const { id } = req.params;
-  const sale = await prisma.sale.findUnique({ where: { id }, include: { car: true, customer: true, payments: true } });
-  if (!sale || sale.deletedAt) return res.status(404).json({ error: 'Sale not found' });
+  const showroomId = (req as any).user?.showroomId;
+  const sale = await prisma.sale.findFirst({
+    where: { id, showroomId, deletedAt: null },
+    include: { car: true, customer: true, payments: true },
+  });
+  if (!sale) return res.status(404).json({ error: 'Sale not found' });
   res.json({ sale });
 }
 
@@ -53,7 +57,7 @@ export async function createSale(req: Request, res: Response) {
     const data = saleSchema.parse(req.body);
 
     // Get car's purchase price for profit calculation
-    const car = await prisma.car.findUnique({ where: { id: data.carId } });
+    const car = await prisma.car.findFirst({ where: { id: data.carId, showroomId, deletedAt: null } });
     if (!car) return res.status(404).json({ error: 'Car not found' });
 
     const sale = await prisma.sale.create({
@@ -87,6 +91,12 @@ export async function createSale(req: Request, res: Response) {
 
 export async function deleteSale(req: Request, res: Response) {
   const { id } = req.params;
+  const showroomId = (req as any).user?.showroomId;
+  if (!showroomId) return res.status(400).json({ error: 'Showroom ID required' });
+
+  const existing = await prisma.sale.findFirst({ where: { id, showroomId, deletedAt: null } });
+  if (!existing) return res.status(404).json({ error: 'Sale not found' });
+
   await prisma.sale.update({ where: { id }, data: { deletedAt: new Date() } });
   res.json({ message: 'Sale deleted' });
 }

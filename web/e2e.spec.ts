@@ -38,7 +38,7 @@ test.describe('ShowroomSathi Web App', () => {
   test('navigates to dashboard after login', async ({ page }) => {
     await page.goto('http://localhost:5173/login');
     await page.fill('input[type="email"]', 'owner@showroomsathi.pk');
-    await page.fill('input[type="password"]', 'password123');
+    await page.fill('input[type="password"]', 'Showroom@2026!');
     await page.click('button:has-text("Login")');
     await expect(page).toHaveURL(/.*\/$/);
   });

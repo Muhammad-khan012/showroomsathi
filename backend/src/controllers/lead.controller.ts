@@ -51,11 +51,12 @@ export async function listLeads(req: Request, res: Response) {
 
 export async function getLead(req: Request, res: Response) {
   const { id } = req.params;
-  const lead = await prisma.lead.findUnique({
-    where: { id },
+  const showroomId = (req as any).user?.showroomId;
+  const lead = await prisma.lead.findFirst({
+    where: { id, showroomId, deletedAt: null },
     include: { assignedTo: true, matches: { include: { car: true } } },
   });
-  if (!lead || lead.deletedAt) return res.status(404).json({ error: 'Lead not found' });
+  if (!lead) return res.status(404).json({ error: 'Lead not found' });
   res.json({ lead });
 }
 
@@ -81,6 +82,11 @@ export async function createLead(req: Request, res: Response) {
 export async function updateLead(req: Request, res: Response) {
   try {
     const { id } = req.params;
+    const showroomId = (req as any).user?.showroomId;
+    if (!showroomId) return res.status(400).json({ error: 'Showroom ID required' });
+    const existing = await prisma.lead.findFirst({ where: { id, showroomId, deletedAt: null } });
+    if (!existing) return res.status(404).json({ error: 'Lead not found' });
+
     const data = leadSchema.partial().parse(req.body);
     const lead = await prisma.lead.update({ where: { id }, data });
     res.json({ lead });
@@ -92,6 +98,10 @@ export async function updateLead(req: Request, res: Response) {
 
 export async function deleteLead(req: Request, res: Response) {
   const { id } = req.params;
+  const showroomId = (req as any).user?.showroomId;
+  if (!showroomId) return res.status(400).json({ error: 'Showroom ID required' });
+  const existing = await prisma.lead.findFirst({ where: { id, showroomId, deletedAt: null } });
+  if (!existing) return res.status(404).json({ error: 'Lead not found' });
   await prisma.lead.update({ where: { id }, data: { deletedAt: new Date() } });
   res.json({ message: 'Lead deleted' });
 }

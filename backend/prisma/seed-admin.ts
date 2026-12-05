@@ -8,7 +8,7 @@ async function main() {
 
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@showroomsathi.pk';
   const adminName = process.env.ADMIN_NAME || 'Showroom Admin';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'SecurePassword123!';
+  const adminPassword = process.env.ADMIN_PASSWORD || 'Showroom@2026!';
   const showroomName = process.env.ADMIN_SHOWROOM_NAME || 'Main Showroom';
 
   const hashedPassword = await bcrypt.hash(adminPassword, 10);

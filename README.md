@@ -60,10 +60,10 @@ npm run prisma:seed -w backend
 Demo credentials (printed to console on seed):
 | Role | Email | Password |
 |------|-------|----------|
-| Owner | owner@showroomsathi.pk | password123 |
-| Manager | manager@showroomsathi.pk | password123 |
-| Salesman | salesman@showroomsathi.pk | password123 |
-| Accountant | accountant@showroomsathi.pk | password123 |
+| Owner | owner@showroomsathi.pk | Showroom@2026! |
+| Manager | manager@showroomsathi.pk | Showroom@2026! |
+| Salesman | salesman@showroomsathi.pk | Showroom@2026! |
+| Accountant | accountant@showroomsathi.pk | Showroom@2026! |
 
 ### 6. Run the App
 ```powershell
@@ -110,7 +110,7 @@ The backend will start but log a warning and `/health/db` will return 503.
 - Run `npx tsc --noEmit` in `backend/` and `web/` separately
 
 ## Demo Logins (one-click on login page)
-Owner / Manager / Salesman / Accountant — all use `password123`.
+Owner / Manager / Salesman / Accountant — all use `Showroom@2026!`.
 
 ## Project Structure
 ```

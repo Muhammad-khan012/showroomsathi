@@ -39,22 +39,28 @@ export async function getProfitReport(req: Request, res: Response) {
   if (startDate) where.date = { gte: new Date(startDate as string) };
   if (endDate) where.date = { ...where.date, lte: new Date(endDate as string) };
 
-  const [sales, purchases] = await Promise.all([
-    prisma.sale.findMany({ where, include: { car: true } }),
-    prisma.purchase.findMany({ where, include: { car: true } }),
-  ]);
+  const sales = await prisma.sale.findMany({
+    where,
+    include: {
+      car: {
+        include: { carExpenses: true }
+      }
+    }
+  });
 
   const revenue = sales.reduce((sum, s) => sum + Number(s.price), 0);
-  const cost = purchases.reduce((sum, p) => sum + Number(p.price), 0);
+  const totalCost = sales.reduce((sum, s) => sum + Number(s.car?.purchasePrice || 0), 0);
+  const totalExpenses = sales.reduce((sum, s) => sum + (s.car?.carExpenses.reduce((eSum, e) => eSum + Number(e.amount), 0) || 0), 0);
+
+  const profit = revenue - totalCost - totalExpenses;
 
   res.json({
     reportType: 'profit',
     period: { startDate, endDate },
     totalSales: sales.length,
-    totalPurchases: purchases.length,
     revenue,
-    cost,
-    profit: revenue - cost,
+    cost: totalCost + totalExpenses,
+    profit,
   });
 }
 
@@ -89,15 +95,13 @@ export async function getSummaryReport(req: Request, res: Response) {
   if (startDate) where.date = { gte: new Date(startDate as string) };
   if (endDate) where.date = { ...where.date, lte: new Date(endDate as string) };
 
-  const [sales, purchases, cars] = await Promise.all([
-    prisma.sale.findMany({ where, include: { car: true } }),
-    prisma.purchase.findMany({ where, include: { car: true } }),
-    prisma.car.findMany({ where: { showroomId, deletedAt: null } }),
-  ]);
+  const sales = await prisma.sale.findMany({ where, include: { car: { include: { carExpenses: true } } } });
+  const cars = await prisma.car.findMany({ where: { showroomId, deletedAt: null } });
 
   const revenue = sales.reduce((sum, s) => sum + Number(s.price), 0);
-  const cost = purchases.reduce((sum, p) => sum + Number(p.price), 0);
-  const profit = revenue - cost;
+  const totalCost = sales.reduce((sum, s) => sum + Number(s.car?.purchasePrice || 0), 0);
+  const totalExpenses = sales.reduce((sum, s) => sum + (s.car?.carExpenses.reduce((eSum, e) => eSum + Number(e.amount), 0) || 0), 0);
+  const profit = revenue - totalCost - totalExpenses;
 
   // Monthly data for the last 12 months
   const monthlyData = [];

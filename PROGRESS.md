@@ -88,10 +88,10 @@
 ## DEMO LOGINS (once MySQL is running)
 | Role | Email | Password |
 |------|-------|----------|
-| Owner | owner@showroomsathi.pk | password123 |
-| Manager | manager@showroomsathi.pk | password123 |
-| Salesman | salesman@showroomsathi.pk | password123 |
-| Accountant | accountant@showroomsathi.pk | password123 |
+| Owner | owner@showroomsathi.pk | Showroom@2026! |
+| Manager | manager@showroomsathi.pk | Showroom@2026! |
+| Salesman | salesman@showroomsathi.pk | Showroom@2026! |
+| Accountant | accountant@showroomsathi.pk | Showroom@2026! |
 
 ## HOW TO RUN
 ```powershell

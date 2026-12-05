@@ -8,7 +8,7 @@ const request = supertest(app);
 
 const testUser = {
   email: 'e2e@showroomsathi.pk',
-  password: 'password123',
+  password: 'Showroom@2026!',
   name: 'E2E User',
 };
 

@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { getLanguageDir } from '../../i18n';
 import { useTranslation } from 'react-i18next';
-import { LayoutDashboard, ShoppingCart, Car, DollarSign, Globe, Moon, Calendar, UserCheck, BarChart3, Settings, Menu, LogOut, X, Bell } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Car, DollarSign, Globe, Moon, Calendar, UserCheck, BarChart3, Settings, Menu, LogOut, X, Bell, FileText, Users, Shield } from 'lucide-react';
 import { Avatar } from '../ui/Avatar';
 import { Badge } from '../ui/Badge';
 import { useAuth } from '../auth/AuthContext';
@@ -14,6 +14,14 @@ const MENU_ITEMS = [
   { key: 'sales', label: 'sales', labelUr: 'فروخت', path: '/sales', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
   { key: 'purchases', label: 'purchases', labelUr: 'خریداری', path: '/purchases', icon: ShoppingCart, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
   { key: 'installments', label: 'installments', labelUr: 'اقساط', path: '/installments', icon: Calendar, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
+  { key: 'payments', label: 'payments', labelUr: 'ادائیگی', path: '/payments', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
+  { key: 'cheques', label: 'cheques', labelUr: 'چیک', path: '/cheques', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
+  { key: 'expenses', label: 'expenses', labelUr: 'اخرجات', path: '/expenses', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
+  { key: 'documents', label: 'documents', labelUr: 'دستاویزات', path: '/documents', icon: FileText, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
+  { key: 'staff', label: 'staff', labelUr: 'عملہ', path: '/staff', icon: Users, roles: ['OWNER', 'MANAGER'] },
+  { key: 'brokers', label: 'brokers', labelUr: 'بروکرز', path: '/brokers', icon: Users, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
+  { key: 'notifications', label: 'notifications', labelUr: 'نوٹیفیکیشنز', path: '/notifications', icon: Bell, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
+  { key: 'auditLog', label: 'auditLog', labelUr: 'آڈیٹ لاگ', path: '/audit-log', icon: Shield, roles: ['OWNER'] },
   { key: 'reports', label: 'reports', labelUr: 'رپورٹس', path: '/reports', icon: BarChart3, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
   { key: 'settings', label: 'settings', labelUr: 'ترتیبات', path: '/settings', icon: Settings, roles: ['OWNER', 'MANAGER'] },
 ];

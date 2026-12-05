@@ -27,7 +27,13 @@ export async function register(req: Request, res: Response) {
 
     const existing = await prisma.user.findUnique({ where: { email: data.email } });
     if (existing) {
-      return res.status(409).json({ error: 'User already exists with this email' });
+      return res.status(409).json({ error: 'This email is already registered' });
+    }
+    if (data.phone) {
+      const existingPhone = await prisma.user.findFirst({ where: { phone: data.phone } });
+      if (existingPhone) {
+        return res.status(409).json({ error: 'This phone number is already registered' });
+      }
     }
 
     const passwordHash = await bcrypt.hash(data.password, 10);

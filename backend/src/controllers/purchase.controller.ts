@@ -36,11 +36,12 @@ export async function listPurchases(req: Request, res: Response) {
 
 export async function getPurchase(req: Request, res: Response) {
   const { id } = req.params;
-  const purchase = await prisma.purchase.findUnique({
-    where: { id },
+  const showroomId = (req as any).user?.showroomId;
+  const purchase = await prisma.purchase.findFirst({
+    where: { id, showroomId, deletedAt: null },
     include: { car: true, customer: true, broker: true, createdBy: true },
   });
-  if (!purchase || purchase.deletedAt) return res.status(404).json({ error: 'Purchase not found' });
+  if (!purchase) return res.status(404).json({ error: 'Purchase not found' });
   res.json({ purchase });
 }
 

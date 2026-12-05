@@ -33,18 +33,49 @@ const RegisterPage = () => {
   const setField = (key: string, value: string) =>
     setFormData((prev) => ({ ...prev, [key]: value }));
 
+  const handleNextStep = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    // Client-side validation for Step 1
+    if (!formData.name.trim() || formData.name.length < 2) {
+      setError(t('errorNameMin', 'Name must be at least 2 characters'));
+      return;
+    }
+    if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      setError(t('errorInvalidEmail', 'Please enter a valid email address'));
+      return;
+    }
+    if (formData.phone && !/^((\+92|03)\d{9}|0\d{2,4}-?\d{6,8})$/.test(formData.phone.replace(/\s/g, ''))) {
+      setError(t('errorInvalidPhone', 'Please enter a valid Pakistani phone number (e.g. 03XX-XXXXXXX or +92...)'));
+      return;
+    }
+    if (!formData.password || formData.password.length < 6) {
+      setError(t('errorPasswordMin', 'Password must be at least 6 characters'));
+      return;
+    }
+
+    setStep(2);
+  };
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (!formData.showroomName.trim() || formData.showroomName.length < 2) {
+      setError(t('errorShowroomNameMin', 'Showroom name must be at least 2 characters'));
+      return;
+    }
+
     setIsLoading(true);
     try {
-      // Step 1: register the user + create first showroom
+      // Step 2 submit: register user + create first showroom
       const res = await api.post('/auth/register', {
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
         password: formData.password,
-        showroomName: formData.showroomName || "Owner's Showroom",
+        showroomName: formData.showroomName,
         showroomAddress: formData.showroomAddress,
         showroomPhone: formData.showroomPhone,
         city: formData.city,
@@ -67,13 +98,18 @@ const RegisterPage = () => {
 
       // Redirect to dashboard
       navigate('/dashboard', { replace: true });
-    } catch (err: unknown) {
-      const status = (err as { response?: { status?: number } })?.response?.status;
-      if (status === 409) {
-        setError(t('error', 'Email already registered'));
-      } else if (status === 400) {
-        const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-        setError(msg || t('error', 'Invalid details'));
+    } catch (err: any) {
+      const respData = err?.response?.data;
+      if (respData?.error) {
+        if (typeof respData.error === 'string') {
+          setError(respData.error);
+        } else if (Array.isArray(respData.error)) {
+          setError(respData.error.map((e: any) => e.message || e).join(', '));
+        } else {
+          setError(JSON.stringify(respData.error));
+        }
+      } else if (err?.message) {
+        setError(err.message);
       } else {
         setError(t('serverError', 'Server error. Please try again.'));
       }
@@ -89,11 +125,19 @@ const RegisterPage = () => {
           <button onClick={() => navigate('/login')} className="text-gray-400 hover:text-gray-900">
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <h1 className="text-2xl font-bold text-[#1E3A8A]">{step === 1 ? t('createAccount', 'Create account') : t('createShowroom', 'Create Showroom')}</h1>
+          <h1 className="text-2xl font-bold text-[#1E3A8A]">
+            {step === 1 ? t('createAccount', 'Create Account') : t('createShowroom', 'Create Showroom')}
+          </h1>
+        </div>
+
+        {/* Wizard indicator */}
+        <div className="flex items-center gap-2 mb-6">
+          <div className={`flex-1 h-1.5 rounded-full ${step >= 1 ? 'bg-[#1E3A8A]' : 'bg-gray-200'}`} />
+          <div className={`flex-1 h-1.5 rounded-full ${step >= 2 ? 'bg-[#1E3A8A]' : 'bg-gray-200'}`} />
         </div>
 
         {step === 1 ? (
-          <form onSubmit={handleRegister} className="space-y-4">
+          <form onSubmit={handleNextStep} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('name')}</label>
               <Input icon={<User className="w-4 h-4 text-gray-400" />} placeholder={t('name')} value={formData.name} onChange={(e) => setField('name', e.target.value)} required />
@@ -104,20 +148,20 @@ const RegisterPage = () => {
             </div>
             <div>
               <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('phone')}</label>
-              <Input icon={<Phone className="w-4 h-4 text-gray-400" />} placeholder="+92 300 1234567" value={formData.phone} onChange={(e) => setField('phone', e.target.value)} />
+              <Input icon={<Phone className="w-4 h-4 text-gray-400" />} placeholder="0300-1234567" value={formData.phone} onChange={(e) => setField('phone', e.target.value)} />
             </div>
             <div>
               <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('password')}</label>
               <Input icon={<Lock className="w-4 h-4 text-gray-400" />} type="password" placeholder="••••••••" value={formData.password} onChange={(e) => setField('password', e.target.value)} required />
               <p className="text-xs text-gray-500 mt-1">Min 6 characters</p>
             </div>
-            <Button type="submit" disabled={isLoading} className="w-full btn-primary" isLoading={isLoading}>
+            <Button type="submit" className="w-full btn-primary">
               {t('next', 'Next')}
             </Button>
           </form>
         ) : (
           <form onSubmit={handleRegister} className="space-y-4">
-            <button type="button" onClick={prevStep} className="text-sm text-gray-600 hover:text-gray-900 mb-4 flex items-center gap-1">
+            <button type="button" onClick={prevStep} className="text-sm text-gray-600 hover:text-gray-900 mb-2 flex items-center gap-1">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg> {t('previous', 'Previous')}
             </button>
             <div>

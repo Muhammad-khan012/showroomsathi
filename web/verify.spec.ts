@@ -15,7 +15,7 @@ test.describe('ShowroomSathi Web App Verification', () => {
   test('login as owner and navigate all pages', async ({ page }) => {
     // Login
     await page.fill('input[type="email"]', 'owner@showroomsathi.pk');
-    await page.fill('input[type="password"]', 'password123');
+    await page.fill('input[type="password"]', 'Showroom@2026!');
     await page.click('button:has-text("Login")');
     await page.waitForURL('**/');
 

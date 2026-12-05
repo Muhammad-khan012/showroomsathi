@@ -137,16 +137,16 @@ const DashboardPage = () => {
         <StatCard
           title={t('todaySales')}
           value={formatPKR(todaySalesAmount)}
-          trend="up"
-          trendValue={monthSalesAmount > 0 ? `+${((todaySalesAmount / monthSalesAmount) * 100).toFixed(0)}%` : undefined}
+          trend="neutral"
+          trendValue={monthSalesAmount > 0 ? `+${((todaySalesAmount / monthSalesAmount) * 100).toFixed(0)}%` : '—'}
           icon={<DollarSign className="w-5 h-5 text-[#1E3A8A]" />}
           color="blue"
         />
         <StatCard
           title={t('monthSales')}
           value={formatPKR(monthSalesAmount)}
-          trend="up"
-          trendValue={monthSalesAmount > 0 ? `+${((monthSalesAmount / (monthSalesAmount || 1)) * 100).toFixed(0)}%` : undefined}
+          trend="neutral"
+          trendValue={monthSalesAmount > 0 ? `+${((monthSalesAmount / (monthSalesAmount || 1)) * 100).toFixed(0)}%` : '—'}
           icon={<Activity className="w-5 h-5 text-[#16A34A]" />}
           color="green"
         />
@@ -154,14 +154,15 @@ const DashboardPage = () => {
           title={t('stockCount')}
           value={todayCarsInStock.toString()}
           trend="neutral"
+          trendValue="—"
           icon={<Package className="w-5 h-5 text-[#F59E0B]" />}
           color="amber"
         />
         <StatCard
           title={t('stockValue')}
           value={formatPKR(todayStockValue)}
-          trend={todayStockValue > 0 ? 'down' : 'neutral'}
-          trendValue={todayStockValue > 0 ? '-2%' : undefined}
+          trend="neutral"
+          trendValue="—"
           icon={<AlertCircle className="w-5 h-5 text-[#DC2626]" />}
           color="red"
         />
