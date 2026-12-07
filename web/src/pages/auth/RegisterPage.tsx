@@ -33,6 +33,22 @@ const RegisterPage = () => {
   const setField = (key: string, value: string) =>
     setFormData((prev) => ({ ...prev, [key]: value }));
 
+  const passwordStrength = React.useMemo(() => {
+    const p = formData.password || '';
+    let score = 0;
+    if (p.length >= 8) score += 1;
+    if (p.length >= 10 && /[A-Z]/.test(p) && /[0-9]/.test(p)) score += 1;
+    if (/[^A-Za-z0-9]/.test(p)) score += 1;
+    return Math.min(score, 3);
+  }, [formData.password]);
+
+  const passwordLabel = React.useMemo(() => {
+    if (passwordStrength === 0) return '';
+    return passwordStrength === 1 ? t('passwordWeak', 'Weak')
+      : passwordStrength === 2 ? t('passwordOkay', 'Okay')
+      : t('passwordStrong', 'Strong');
+  }, [passwordStrength, t]);
+
   const handleNextStep = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -50,8 +66,8 @@ const RegisterPage = () => {
       setError(t('errorInvalidPhone', 'Please enter a valid Pakistani phone number (e.g. 03XX-XXXXXXX or +92...)'));
       return;
     }
-    if (!formData.password || formData.password.length < 6) {
-      setError(t('errorPasswordMin', 'Password must be at least 6 characters'));
+    if (!formData.password || formData.password.length < 8) {
+      setError(t('errorPasswordMin', 'Password must be at least 8 characters'));
       return;
     }
 
@@ -139,21 +155,23 @@ const RegisterPage = () => {
         {step === 1 ? (
           <form onSubmit={handleNextStep} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('name')}</label>
-              <Input icon={<User className="w-4 h-4 text-gray-400" />} placeholder={t('name')} value={formData.name} onChange={(e) => setField('name', e.target.value)} required />
+              <Input label={t('name')} icon={<User className="w-4 h-4 text-gray-400" />} placeholder={t('name')} value={formData.name} onChange={(e) => setField('name', e.target.value)} required />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('email')}</label>
-              <Input icon={<Mail className="w-4 h-4 text-gray-400" />} type="email" placeholder="owner@showroomsathi.pk" value={formData.email} onChange={(e) => setField('email', e.target.value)} required />
+              <Input label={t('email')} icon={<Mail className="w-4 h-4 text-gray-400" />} type="email" placeholder="owner@showroomsathi.pk" value={formData.email} onChange={(e) => setField('email', e.target.value)} required />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('phone')}</label>
-              <Input icon={<Phone className="w-4 h-4 text-gray-400" />} placeholder="0300-1234567" value={formData.phone} onChange={(e) => setField('phone', e.target.value)} />
+              <Input label={t('phone')} icon={<Phone className="w-4 h-4 text-gray-400" />} placeholder="0300-1234567" value={formData.phone} onChange={(e) => setField('phone', e.target.value)} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('password')}</label>
-              <Input icon={<Lock className="w-4 h-4 text-gray-400" />} type="password" placeholder="••••••••" value={formData.password} onChange={(e) => setField('password', e.target.value)} required />
-              <p className="text-xs text-gray-500 mt-1">Min 6 characters</p>
+              <Input label={t('password')} icon={<Lock className="w-4 h-4 text-gray-400" />} type="password" placeholder="••••••••" value={formData.password} onChange={(e) => setField('password', e.target.value)} required />
+              <p className="text-xs text-gray-500 mt-1">{t('passwordHint', 'At least 8 characters')}</p>
+              <div className="flex gap-1 mt-1">
+                {[1, 2, 3].map((seg) => (
+                  <div key={seg} className={`h-1.5 w-12 rounded-full ${passwordStrength >= seg ? 'bg-[#1E3A8A]' : 'bg-gray-200'}`} />
+                ))}
+                <span className="text-xs text-gray-500 ml-1.5">{passwordLabel}</span>
+              </div>
             </div>
             <Button type="submit" className="w-full btn-primary">
               {t('next', 'Next')}
@@ -165,20 +183,16 @@ const RegisterPage = () => {
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg> {t('previous', 'Previous')}
             </button>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('showroomName')}</label>
-              <Input icon={<Building className="w-4 h-4 text-gray-400" />} placeholder="Al-Madina Motors" value={formData.showroomName} onChange={(e) => setField('showroomName', e.target.value)} required />
+              <Input label={t('showroomName')} icon={<Building className="w-4 h-4 text-gray-400" />} placeholder="Al-Madina Motors" value={formData.showroomName} onChange={(e) => setField('showroomName', e.target.value)} required />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('city')}</label>
-              <Input placeholder="Peshawar" value={formData.city} onChange={(e) => setField('city', e.target.value)} required />
+              <Input label={t('city')} placeholder="Peshawar" value={formData.city} onChange={(e) => setField('city', e.target.value)} required />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('showroomAddress')}</label>
-              <Input placeholder="Main University Road" value={formData.showroomAddress} onChange={(e) => setField('showroomAddress', e.target.value)} />
+              <Input label={t('showroomAddress')} placeholder="Main University Road" value={formData.showroomAddress} onChange={(e) => setField('showroomAddress', e.target.value)} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('showroomPhone')}</label>
-              <Input icon={<Phone className="w-4 h-4 text-gray-400" />} placeholder="091-1234567" value={formData.showroomPhone} onChange={(e) => setField('showroomPhone', e.target.value)} />
+              <Input label={t('showroomPhone')} icon={<Phone className="w-4 h-4 text-gray-400" />} placeholder="091-1234567" value={formData.showroomPhone} onChange={(e) => setField('showroomPhone', e.target.value)} />
             </div>
             <div className="pt-4">
               <Button type="submit" disabled={isLoading} className="w-full btn-primary" isLoading={isLoading}>

@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { formatPKR } from '../../lib/utils';
 import { api } from '../../lib/api';
+import { useAuth } from '../../components/auth/AuthContext';
 import { toast } from '../../components/ui/Toast';
 
 interface ReportData {
@@ -24,11 +25,12 @@ interface ReportData {
 
 const ReportsPage = () => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [dateRange, setDateRange] = React.useState({ from: '', to: '' });
   const [showDatePicker, setShowDatePicker] = React.useState(false);
 
   const { data: reportData, isLoading, error, refetch } = useQuery<{ report: ReportData }>({
-    queryKey: ['reports', 'summary', dateRange],
+    queryKey: ['reports', 'summary', user?.id, user?.showroomId, dateRange],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (dateRange.from) params.append('startDate', dateRange.from);
@@ -36,6 +38,7 @@ const ReportsPage = () => {
       const res = await api.get(`/reports/summary?${params.toString()}`);
       return res.data;
     },
+    enabled: !!user?.showroomId,
   });
 
   const formatDate = (d: Date) => d.toISOString().split('T')[0];

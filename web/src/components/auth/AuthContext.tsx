@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
 const STORAGE_VERSION = '1';
 const TOKEN_KEY = 'ss_token';
@@ -36,6 +37,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  // Clear all cached query data and localStorage so a different user's data never leaks.
+  const clearClientState = useCallback(() => {
+    queryClient.clear();
+    [TOKEN_KEY, REFRESH_KEY, USER_KEY, VERSION_KEY].forEach((key) => {
+      localStorage.removeItem(key);
+    });
+  }, [queryClient]);
 
   // Safely read and validate stored auth data. Never throw on bad JSON.
   const loadStoredAuth = useCallback(() => {
@@ -91,6 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback((accessToken: string, refreshTokenValue: string, userData?: User) => {
     if (!accessToken) return;
+    clearClientState();
     setToken(accessToken);
     setRefreshToken(refreshTokenValue || null);
     if (userData) {
@@ -100,14 +111,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(TOKEN_KEY, accessToken);
     localStorage.setItem(REFRESH_KEY, refreshTokenValue || '');
     localStorage.setItem(VERSION_KEY, STORAGE_VERSION);
-  }, []);
+  }, [clearClientState]);
 
   const logout = useCallback(() => {
     setToken(null);
     setRefreshToken(null);
     setUser(null);
-    [TOKEN_KEY, REFRESH_KEY, USER_KEY, VERSION_KEY].forEach((key) => localStorage.removeItem(key));
-  }, []);
+    clearClientState();
+  }, [clearClientState]);
 
   const value = {
     user,

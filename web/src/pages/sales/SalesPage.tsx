@@ -12,6 +12,7 @@ import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { formatPKR } from '../../lib/utils';
 import { api } from '../../lib/api';
+import { useAuth } from '../../components/auth/AuthContext';
 import { toast } from '../../components/ui/Toast';
 
 interface Sale {
@@ -56,6 +57,7 @@ interface CustomerOption {
 
 const SalesPage = () => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [addSaleOpen, setAddSaleOpen] = React.useState(false);
   const [viewSale, setViewSale] = React.useState<Sale | null>(null);
@@ -64,11 +66,12 @@ const SalesPage = () => {
 
   // Fetch sales list
   const { data: salesData, isLoading: salesLoading, error: salesError, refetch: refetchSales } = useQuery({
-    queryKey: ['sales'],
+    queryKey: ['sales', user?.id, user?.showroomId],
     queryFn: async () => {
       const res = await api.get('/sales');
       return res.data;
     },
+    enabled: !!user?.showroomId,
   });
 
   // Fetch stats for stat cards
@@ -222,7 +225,6 @@ const SalesPage = () => {
               title={t('noSales')}
               subtitle={t('noSalesDesc')}
               icon="ShoppingCart"
-              action={<Button className="btn-primary" onClick={() => setAddSaleOpen(true)}><Plus className="w-4 h-4 mr-2" /> {t('addSale')}</Button>}
             />
           </div>
         </Card>

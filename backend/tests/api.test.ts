@@ -39,7 +39,7 @@ describe('API Integration Suite (test database)', () => {
   // ===========================
   describe('Auth', () => {
     it('registers a new user', async () => {
-      const email = 'apitest_unique@showroomsathi.pk';
+      const email = `apitest_${Date.now()}@showroomsathi.pk`;
       const res = await request.post('/api/v1/auth/register').send({
         email,
         password: 'Showroom@2026!',
@@ -50,18 +50,25 @@ describe('API Integration Suite (test database)', () => {
     });
 
     it('rejects duplicate registration', async () => {
-      const res = await request.post('/api/v1/auth/register').send({
-        email: 'apitest_unique@showroomsathi.pk',
+      const email = `apitest_dup_${Date.now()}@showroomsathi.pk`;
+      const res1 = await request.post('/api/v1/auth/register').send({
+        email,
         password: 'Showroom@2026!',
         name: 'API Test User',
       });
-      expect(res.status).toBe(409);
+      expect(res1.status).toBe(201);
+      const res2 = await request.post('/api/v1/auth/register').send({
+        email,
+        password: 'Showroom@2026!',
+        name: 'API Test User',
+      });
+      expect(res2.status).toBe(409);
     });
 
     it('logs in with correct password', async () => {
       const res = await request
         .post('/api/v1/auth/login')
-        .send({ email: 'apitest@showroomsathi.pk', password: 'Showroom@2026!' });
+        .send({ email: 'owner@showroomsathi.pk', password: 'Showroom@2026!' });
       expect(res.status).toBe(200);
       expect(res.body.accessToken).toBeDefined();
     });
@@ -84,7 +91,7 @@ describe('API Integration Suite (test database)', () => {
     it('refreshes token', async () => {
       const loginRes = await request
         .post('/api/v1/auth/login')
-        .send({ email: 'apitest@showroomsathi.pk', password: 'Showroom@2026!' });
+        .send({ email: 'owner@showroomsathi.pk', password: 'Showroom@2026!' });
       const res = await request
         .post('/api/v1/auth/refresh')
         .send({ refreshToken: loginRes.body.refreshToken });

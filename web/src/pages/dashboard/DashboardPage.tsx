@@ -6,6 +6,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Loader2, Activity, Package, DollarSign, AlertCircle, ChevronRight } from 'lucide-react';
 import { formatPKR } from '../../lib/utils';
 import { api } from '../../lib/api';
+import { useAuth } from '../../components/auth/AuthContext';
 
 interface DashboardStats {
   totalCarsInStock: number;
@@ -39,13 +40,15 @@ interface DashboardResponse {
 
 const DashboardPage = () => {
   const { t } = useTranslation();
+  const { user } = useAuth();
 
   const { data, isLoading, error, refetch } = useQuery<DashboardResponse>({
-    queryKey: ['dashboard'],
+    queryKey: ['dashboard', user?.id, user?.showroomId],
     queryFn: async () => {
       const res = await api.get('/dashboard');
       return res.data;
     },
+    enabled: !!user?.showroomId,
   });
 
   if (isLoading) {

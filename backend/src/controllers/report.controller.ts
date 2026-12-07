@@ -115,15 +115,15 @@ export async function getSummaryReport(req: Request, res: Response) {
     monthEnd.setMonth(monthEnd.getMonth() + 1);
 
     const monthSales = sales.filter(s => new Date(s.date) >= monthStart && new Date(s.date) < monthEnd);
-    const monthPurchases = purchases.filter(p => new Date(p.date) >= monthStart && new Date(p.date) < monthEnd);
 
     const monthRevenue = monthSales.reduce((sum, s) => sum + Number(s.price), 0);
-    const monthCost = monthPurchases.reduce((sum, p) => sum + Number(p.price), 0);
+    const monthCost = monthSales.reduce((sum, s) => sum + Number(s.car?.purchasePrice || 0), 0);
+    const monthExpenses = monthSales.reduce((sum, s) => sum + (s.car?.carExpenses.reduce((eSum, e) => eSum + Number(e.amount), 0) || 0), 0);
 
     monthlyData.push({
       month: monthStart.toLocaleString('default', { month: 'short', year: '2-digit' }),
       revenue: monthRevenue,
-      profit: monthRevenue - monthCost,
+      profit: monthRevenue - monthCost - monthExpenses,
       sales: monthSales.length,
     });
   }

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
+import { useAuth } from '../../components/auth/AuthContext';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
@@ -58,6 +59,7 @@ interface UpdateLeadData {
 
 const LeadsPage = () => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [search, setSearch] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<string | null>(null);
@@ -66,7 +68,7 @@ const LeadsPage = () => {
   const [viewLead, setViewLead] = React.useState<LeadListItem | null>(null);
 
   const { data, isLoading, error, refetch } = useQuery<{ leads: LeadListItem[] }>({
-    queryKey: ['leads', search, statusFilter],
+    queryKey: ['leads', user?.id, user?.showroomId, search, statusFilter],
     queryFn: async () => {
       const params: Record<string, string> = {};
       if (search) params.search = search;
@@ -74,6 +76,7 @@ const LeadsPage = () => {
       const res = await api.get('/leads', { params });
       return { leads: res.data.leads || [] };
     },
+    enabled: !!user?.showroomId,
   });
 
   const createLeadMutation = useMutation({
@@ -232,7 +235,7 @@ const LeadsPage = () => {
             />
           </div>
           <Button className="btn-primary" onClick={() => setAddLeadOpen(true)}>
-            <Plus className="w-4 h-4 mr-2" /> {t('add')}
+            <Plus className="w-4 h-4 mr-2" /> {t('addLead')}
           </Button>
         </div>
       </div>

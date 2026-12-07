@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
+import { useAuth } from '../../components/auth/AuthContext';
 import { Card } from '../../components/ui/Card';
 import { StatCard } from '../../components/ui/StatCard';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -68,6 +69,7 @@ interface CustomerOption {
 
 const InstallmentsPage = () => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [addPlanOpen, setAddPlanOpen] = React.useState(false);
   const [viewPlan, setViewPlan] = React.useState<InstallmentPlan | null>(null);
@@ -76,11 +78,12 @@ const InstallmentsPage = () => {
   const [customers, setCustomers] = React.useState<CustomerOption[]>([]);
 
   const { data: plansData, isLoading: plansLoading, error: plansError, refetch: refetchPlans } = useQuery({
-    queryKey: ['installments'],
+    queryKey: ['installments', user?.id, user?.showroomId],
     queryFn: async () => {
       const res = await api.get('/installments');
       return res.data;
     },
+    enabled: !!user?.showroomId,
   });
 
   React.useEffect(() => {
@@ -254,7 +257,6 @@ const InstallmentsPage = () => {
               title={t('noInstallments') || 'No installment plans'}
               subtitle={t('noInstallmentsDesc') || 'Create your first installment plan to get started.'}
               icon="Calendar"
-              action={<Button className="btn-primary" onClick={() => setAddPlanOpen(true)}><Plus className="w-4 h-4 mr-2" /> {t('addPlan')}</Button>}
             />
           </div>
         </Card>

@@ -1,18 +1,25 @@
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
-import { execSync } from 'child_process';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import supertest from 'supertest';
-
+import { prisma } from '../src/utils/prisma';
 import app from '../src/index';
 
 const request = supertest(app);
 
 const testUser = {
-  email: 'e2e@showroomsathi.pk',
+  email: 'auth_test_unique@showroomsathi.pk',
   password: 'Showroom@2026!',
-  name: 'E2E User',
+  name: 'Auth Test User',
 };
 
 describe('Auth', () => {
+  beforeAll(async () => {
+    await prisma.user.deleteMany({ where: { email: testUser.email } });
+  });
+
+  afterAll(async () => {
+    await prisma.user.deleteMany({ where: { email: testUser.email } });
+  });
+
   it('registers a new user', async () => {
     const res = await request.post('/api/v1/auth/register').send(testUser);
     expect(res.status).toBe(201);

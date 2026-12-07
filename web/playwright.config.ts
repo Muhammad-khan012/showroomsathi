@@ -3,7 +3,19 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/e2e',
   use: {
-    channel: 'chrome', // Fallback to 'msedge' if chrome not found
+    baseURL: 'http://localhost:5173',
     headless: true,
+  },
+  projects: [
+    {
+      name: 'msedge',
+      use: { channel: 'msedge', headless: true },
+    },
+  ],
+  webServer: {
+    command: 'npm run dev -- --port 5173',
+    url: 'http://localhost:5173',
+    reuseExistingServer: !process.env.CI,
+    timeout: 120000,
   },
 });

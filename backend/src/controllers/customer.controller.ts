@@ -44,8 +44,9 @@ export async function listCustomers(req: Request, res: Response) {
 
 export async function getCustomer(req: Request, res: Response) {
   const { id } = req.params;
-  const customer = await prisma.customer.findUnique({
-    where: { id },
+  const showroomId = (req as any).user?.showroomId;
+  const customer = await prisma.customer.findFirst({
+    where: { id, showroomId, deletedAt: null },
     include: {
       purchases: true,
       sales: true,
@@ -56,7 +57,7 @@ export async function getCustomer(req: Request, res: Response) {
       InstallmentPlan: true,
     },
   });
-  if (!customer || customer.deletedAt) return res.status(404).json({ error: 'Customer not found' });
+  if (!customer) return res.status(404).json({ error: 'Customer not found' });
   res.json({ customer });
 }
 
@@ -83,6 +84,11 @@ export async function createCustomer(req: Request, res: Response) {
 export async function updateCustomer(req: Request, res: Response) {
   try {
     const { id } = req.params;
+    const showroomId = (req as any).user?.showroomId;
+    if (!showroomId) return res.status(400).json({ error: 'Showroom ID required' });
+    const existing = await prisma.customer.findFirst({ where: { id, showroomId, deletedAt: null } });
+    if (!existing) return res.status(404).json({ error: 'Customer not found' });
+
     const data = customerSchema.partial().parse(req.body);
     const customer = await prisma.customer.update({ where: { id }, data });
     res.json({ customer });
@@ -94,6 +100,10 @@ export async function updateCustomer(req: Request, res: Response) {
 
 export async function deleteCustomer(req: Request, res: Response) {
   const { id } = req.params;
+  const showroomId = (req as any).user?.showroomId;
+  if (!showroomId) return res.status(400).json({ error: 'Showroom ID required' });
+  const existing = await prisma.customer.findFirst({ where: { id, showroomId, deletedAt: null } });
+  if (!existing) return res.status(404).json({ error: 'Customer not found' });
   await prisma.customer.update({ where: { id }, data: { deletedAt: new Date() } });
   res.json({ message: 'Customer deleted' });
 }

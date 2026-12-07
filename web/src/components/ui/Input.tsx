@@ -11,10 +11,12 @@ export interface InputProps extends Omit<React.TextareaHTMLAttributes<HTMLTextAr
 export const Input = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps>(
   ({ className = '', label, error, helper, icon, type = 'text', ...props }, ref) => {
     const isTextarea = type === 'textarea';
+    const generatedId = React.useId();
+    const inputId = props.id || `ss-input-${generatedId.replace(/:/g, '-')}`;
 
     return (
       <div className="w-full">
-        {label && <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{label}</label>}
+        {label && <label htmlFor={inputId} className="block text-sm font-medium text-[#0F172A] mb-1.5">{label}</label>}
         <div className="relative">
           {icon && !isTextarea && (
             <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
@@ -23,6 +25,7 @@ export const Input = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, In
           )}
           {isTextarea ? (
             <textarea
+              id={inputId}
               ref={ref as React.ForwardedRef<HTMLTextAreaElement>}
               className={`block w-full rounded-xl border bg-white px-3.5 py-2.5 text-[#0F172A] placeholder-gray-400 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] disabled:bg-gray-100 disabled:pointer-events-none resize-none ${
                 error ? 'border-[#DC2626]' : 'border-gray-300'
@@ -31,6 +34,7 @@ export const Input = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, In
             />
           ) : (
             <input
+              id={inputId}
               ref={ref as React.ForwardedRef<HTMLInputElement>}
               type={type}
               className={`block w-full rounded-xl border bg-white px-3.5 py-2.5 text-[#0F172A] placeholder-gray-400 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] disabled:bg-gray-100 disabled:pointer-events-none ${

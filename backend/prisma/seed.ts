@@ -43,7 +43,7 @@ async function main() {
     const email = `${role.toLowerCase()}@showroomsathi.pk`;
     const user = await prisma.user.upsert({
       where: { email },
-      update: {},
+      update: { passwordHash, active: true },
       create: {
         email,
         passwordHash,

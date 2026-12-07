@@ -12,6 +12,7 @@ import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { formatPKR } from '../../lib/utils';
 import { api } from '../../lib/api';
+import { useAuth } from '../../components/auth/AuthContext';
 import { toast } from '../../components/ui/Toast';
 
 interface Purchase {
@@ -48,6 +49,7 @@ interface CustomerOption {
 
 const PurchasesPage = () => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [addPurchaseOpen, setAddPurchaseOpen] = React.useState(false);
   const [viewPurchase, setViewPurchase] = React.useState<Purchase | null>(null);
@@ -56,11 +58,12 @@ const PurchasesPage = () => {
 
   // Fetch purchases list
   const { data: purchasesData, isLoading: purchasesLoading, error: purchasesError, refetch: refetchPurchases } = useQuery({
-    queryKey: ['purchases'],
+    queryKey: ['purchases', user?.id, user?.showroomId],
     queryFn: async () => {
       const res = await api.get('/purchases');
       return res.data;
     },
+    enabled: !!user?.showroomId,
   });
 
   // Fetch cars for dropdown
@@ -186,7 +189,6 @@ const PurchasesPage = () => {
               title={t('noPurchases')}
               subtitle={t('noPurchasesDesc')}
               icon="ShoppingCart"
-              action={<Button className="btn-primary" onClick={() => setAddPurchaseOpen(true)}><Plus className="w-4 h-4 mr-2" /> {t('addPurchase')}</Button>}
             />
           </div>
         </Card>

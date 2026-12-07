@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '../../components/auth/AuthContext';
 import { api } from '../../lib/api';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
@@ -8,6 +9,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
+import { NumericInput } from '../../components/ui/NumericInput';
 import { Select } from '../../components/ui/Select';
 import { Search, Filter, Plus, Grid, List, Download, Eye, Edit } from 'lucide-react';
 import { formatPKR } from '../../lib/utils';
@@ -40,6 +42,7 @@ interface CarListItem {
 
 const InventoryPage = () => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [view, setView] = React.useState<'grid' | 'list'>('grid');
   const [search, setSearch] = React.useState('');
@@ -57,13 +60,14 @@ const InventoryPage = () => {
   }, [search]);
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['cars', debouncedSearch, statusFilter],
+    queryKey: ['cars', user?.id, user?.showroomId, debouncedSearch, statusFilter],
     queryFn: async () => {
       const params: any = { search: debouncedSearch };
       if (statusFilter) params.status = statusFilter;
       const res = await api.get('/cars', { params });
       return res.data.cars || [];
     },
+    enabled: !!user?.showroomId,
   });
 
   const createCarMutation = useMutation({
@@ -105,19 +109,19 @@ const InventoryPage = () => {
     const data: any = {
       make: formData.get('make') as string,
       model: formData.get('model') as string,
-      year: parseInt(formData.get('year') as string),
+      year: parseNumeric(formData.get('year') as string),
       color: formData.get('color') as string || '',
       transmission: formData.get('transmission') as string || '',
-      engineCapacity: parseInt(formData.get('engineCapacity') as string) || undefined,
+      engineCapacity: parseNumeric(formData.get('engineCapacity') as string) || undefined,
       fuelType: formData.get('fuelType') as string || '',
-      mileage: parseInt(formData.get('mileage') as string) || undefined,
+      mileage: parseNumeric(formData.get('mileage') as string) || undefined,
       registrationCity: formData.get('registrationCity') as string || '',
       registrationNo: formData.get('registrationNo') as string || '',
-      numberOfOwners: parseInt(formData.get('numberOfOwners') as string) || 1,
+      numberOfOwners: parseNumeric(formData.get('numberOfOwners') as string) || 1,
       assembly: formData.get('assembly') as string || 'LOCAL',
-      conditionRating: parseInt(formData.get('conditionRating') as string) || 8,
+      conditionRating: parseNumeric(formData.get('conditionRating') as string) || 8,
       notes: formData.get('notes') as string || '',
-      purchasePrice: parseFloat(formData.get('purchasePrice') as string),
+      purchasePrice: parseNumeric(formData.get('purchasePrice') as string),
       status: formData.get('status') as string || 'IN_STOCK',
       photos: [],
       features: [],
@@ -133,25 +137,31 @@ const InventoryPage = () => {
     const data: any = {
       make: formData.get('make') as string,
       model: formData.get('model') as string,
-      year: parseInt(formData.get('year') as string),
+      year: parseNumeric(formData.get('year') as string),
       color: formData.get('color') as string || '',
       transmission: formData.get('transmission') as string || '',
-      engineCapacity: parseInt(formData.get('engineCapacity') as string) || undefined,
+      engineCapacity: parseNumeric(formData.get('engineCapacity') as string) || undefined,
       fuelType: formData.get('fuelType') as string || '',
-      mileage: parseInt(formData.get('mileage') as string) || undefined,
+      mileage: parseNumeric(formData.get('mileage') as string) || undefined,
       registrationCity: formData.get('registrationCity') as string || '',
       registrationNo: formData.get('registrationNo') as string || '',
-      numberOfOwners: parseInt(formData.get('numberOfOwners') as string) || 1,
+      numberOfOwners: parseNumeric(formData.get('numberOfOwners') as string) || 1,
       assembly: formData.get('assembly') as string || 'LOCAL',
-      conditionRating: parseInt(formData.get('conditionRating') as string) || 8,
+      conditionRating: parseNumeric(formData.get('conditionRating') as string) || 8,
       notes: formData.get('notes') as string || '',
-      purchasePrice: parseFloat(formData.get('purchasePrice') as string),
+      purchasePrice: parseNumeric(formData.get('purchasePrice') as string),
       status: formData.get('status') as string || 'IN_STOCK',
     };
     updateCarMutation.mutate({ id: editCar.id, data });
   };
 
-  const handleExport = () => {
+// Parse a formatted numeric string (e.g. "20,00,000") back to raw digits as a number.
+const parseNumeric = (v: string | null | undefined): number => {
+  const digits = String(v ?? '').replace(/,/g, '').replace(/\D/g, '');
+  return digits === '' ? 0 : Number(digits);
+};
+
+const handleExport = () => {
     if (!data || data.length === 0) {
       toast({ id: 'no-data', title: t('error'), description: 'No cars to export', variant: 'destructive' });
       return;
@@ -234,7 +244,7 @@ const InventoryPage = () => {
             <Download className="w-4 h-4 mr-2" /> {t('export')}
           </button>
           <Button className="btn-primary" onClick={() => setAddCarOpen(true)}>
-            <Plus className="w-4 h-4 mr-2" /> {t('add')}
+            <Plus className="w-4 h-4 mr-2" /> {t('addCar')}
           </Button>
         </div>
       </div>
@@ -278,7 +288,6 @@ const InventoryPage = () => {
             title={t('noCars')}
             subtitle={t('noCarsDesc')}
             icon="AlertCircle"
-            action={<Button className="btn-primary" onClick={() => setAddCarOpen(true)}>{t('addCar')}</Button>}
           />
         ) : (
           data.map((car: CarListItem) => (
@@ -328,30 +337,23 @@ const InventoryPage = () => {
         <form onSubmit={handleCreateCar} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('make')}</label>
-              <Input id="make" name="make" required placeholder="Toyota" />
+              <Input label={t('make')} id="make" name="make" required placeholder="Toyota" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('model')}</label>
-              <Input id="model" name="model" required placeholder="Corolla" />
+              <Input label={t('model')} id="model" name="model" required placeholder="Corolla" />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('year')}</label>
-              <Input id="year" name="year" type="number" required min="1950" max="2026" defaultValue="2023" />
+              <NumericInput label={t('year')} id="year" name="year" required defaultValue="2023" hint="e.g. 2023" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('color')}</label>
-              <Input id="color" name="color" placeholder="White" />
+              <Input label={t('color')} id="color" name="color" placeholder="White" />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('transmission')}</label>
-              <Select
-                id="transmission"
-                name="transmission"
+              <Select label={t('transmission')} id="transmission" name="transmission"
                 options={[
                   { value: '', label: t('selectTransmission') || 'Select' },
                   { value: 'Automatic', label: 'Automatic' },
@@ -360,10 +362,7 @@ const InventoryPage = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('fuelType')}</label>
-              <Select
-                id="fuelType"
-                name="fuelType"
+              <Select label={t('fuelType')} id="fuelType" name="fuelType"
                 options={[
                   { value: '', label: t('selectFuelType') || 'Select' },
                   { value: 'Petrol', label: 'Petrol' },
@@ -376,34 +375,26 @@ const InventoryPage = () => {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('mileage')}</label>
-              <Input id="mileage" name="mileage" type="number" placeholder="50000" />
+              <NumericInput label={t('mileage')} id="mileage" name="mileage" placeholder="50000" hint="e.g. 50,000 km" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('engineCapacity')}</label>
-              <Input id="engineCapacity" name="engineCapacity" type="number" placeholder="1500" />
+              <NumericInput label={t('engineCapacity')} id="engineCapacity" name="engineCapacity" placeholder="1500" hint="e.g. 1,500 cc" />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('registrationCity')}</label>
-              <Input id="registrationCity" name="registrationCity" placeholder="Peshawar" />
+              <Input label={t('registrationCity')} id="registrationCity" name="registrationCity" placeholder="Peshawar" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('registrationNo')}</label>
-              <Input id="registrationNo" name="registrationNo" placeholder="A-123" />
+              <Input label={t('registrationNo')} id="registrationNo" name="registrationNo" placeholder="A-123" />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('numberOfOwners')}</label>
-              <Input id="numberOfOwners" name="numberOfOwners" type="number" defaultValue="1" min="1" />
+              <NumericInput label={t('numberOfOwners')} id="numberOfOwners" name="numberOfOwners" defaultValue="1" hint="1, 2, 3…" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('assembly')}</label>
-              <Select
-                id="assembly"
-                name="assembly"
+              <Select label={t('assembly')} id="assembly" name="assembly"
                 options={[
                   { value: 'LOCAL', label: 'Local' },
                   { value: 'IMPORTED', label: 'Imported' },
@@ -413,29 +404,22 @@ const InventoryPage = () => {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('conditionRating')}</label>
-              <Input id="conditionRating" name="conditionRating" type="number" defaultValue="8" min="1" max="10" />
+              <NumericInput label={t('conditionRating')} id="conditionRating" name="conditionRating" defaultValue="8" hint="1 (poor) to 10 (excellent)" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('status')}</label>
-              <Select
-                id="status"
-                name="status"
+              <Select label={t('status')} id="status" name="status"
                 options={statusOptions.filter(o => o.value !== '')}
               />
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('purchasePrice')}</label>
-            <Input id="purchasePrice" name="purchasePrice" type="number" required min="0" step="1000" placeholder="0" />
+            <NumericInput label={t('purchasePrice')} id="purchasePrice" name="purchasePrice" required placeholder="0" hint="e.g. 20,00,000 = 20 Lakh" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('notes')}</label>
-            <Input id="notes" name="notes" type="textarea" rows={3} placeholder={t('notesPlaceholder') || 'Optional notes'} />
+            <Input label={t('notes')} id="notes" name="notes" type="textarea" rows={3} placeholder={t('notesPlaceholder') || 'Optional notes'} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('description')}</label>
-            <Input id="description" name="description" type="textarea" rows={3} placeholder={t('descriptionPlaceholder') || 'Short description'} />
+            <Input label={t('description')} id="description" name="description" type="textarea" rows={3} placeholder={t('descriptionPlaceholder') || 'Short description'} />
           </div>
           <div className="flex justify-end gap-3 pt-4">
             <Button type="button" variant="outline" onClick={() => setAddCarOpen(false)}>
@@ -458,30 +442,23 @@ const InventoryPage = () => {
           <form onSubmit={handleUpdateCar} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('make')}</label>
-                <Input id="make" name="make" defaultValue={editCar.make} required />
+                <Input label={t('make')} id="make" name="make" defaultValue={editCar.make} required />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('model')}</label>
-                <Input id="model" name="model" defaultValue={editCar.model} required />
+                <Input label={t('model')} id="model" name="model" defaultValue={editCar.model} required />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('year')}</label>
-                <Input id="year" name="year" type="number" defaultValue={editCar.year} required min="1950" max="2026" />
+                <NumericInput label={t('year')} id="year" name="year" required defaultValue={String(editCar.year ?? '')} hint="e.g. 2023" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('color')}</label>
-                <Input id="color" name="color" defaultValue={editCar.color} />
+                <Input label={t('color')} id="color" name="color" defaultValue={editCar.color} />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('transmission')}</label>
-                <Select
-                  id="transmission"
-                  name="transmission"
+                <Select label={t('transmission')} id="transmission" name="transmission"
                   defaultValue={editCar.transmission}
                   options={[
                     { value: '', label: t('selectTransmission') || 'Select' },
@@ -491,10 +468,7 @@ const InventoryPage = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('fuelType')}</label>
-                <Select
-                  id="fuelType"
-                  name="fuelType"
+                <Select label={t('fuelType')} id="fuelType" name="fuelType"
                   defaultValue={editCar.fuelType}
                   options={[
                     { value: '', label: t('selectFuelType') || 'Select' },
@@ -508,34 +482,26 @@ const InventoryPage = () => {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('mileage')}</label>
-                <Input id="mileage" name="mileage" type="number" defaultValue={editCar.mileage} />
+                <NumericInput label={t('mileage')} id="mileage" name="mileage" defaultValue={editCar.mileage ?? ''} hint="e.g. 50,000 km" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('engineCapacity')}</label>
-                <Input id="engineCapacity" name="engineCapacity" type="number" defaultValue={editCar.engineCapacity} />
+                <NumericInput label={t('engineCapacity')} id="engineCapacity" name="engineCapacity" defaultValue={editCar.engineCapacity ?? ''} hint="e.g. 1,500 cc" />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('registrationCity')}</label>
-                <Input id="registrationCity" name="registrationCity" defaultValue={editCar.registrationCity} />
+                <Input label={t('registrationCity')} id="registrationCity" name="registrationCity" defaultValue={editCar.registrationCity} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('registrationNo')}</label>
-                <Input id="registrationNo" name="registrationNo" defaultValue={editCar.registrationNo} />
+                <Input label={t('registrationNo')} id="registrationNo" name="registrationNo" defaultValue={editCar.registrationNo} />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('numberOfOwners')}</label>
-                <Input id="numberOfOwners" name="numberOfOwners" type="number" defaultValue={editCar.numberOfOwners || 1} min="1" />
+                <NumericInput label={t('numberOfOwners')} id="numberOfOwners" name="numberOfOwners" defaultValue={String(editCar.numberOfOwners || 1)} hint="1, 2, 3…" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('assembly')}</label>
-                <Select
-                  id="assembly"
-                  name="assembly"
+                <Select label={t('assembly')} id="assembly" name="assembly"
                   defaultValue={editCar.assembly || 'LOCAL'}
                   options={[
                     { value: 'LOCAL', label: 'Local' },
@@ -546,30 +512,23 @@ const InventoryPage = () => {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('conditionRating')}</label>
-                <Input id="conditionRating" name="conditionRating" type="number" defaultValue={editCar.conditionRating || 8} min="1" max="10" />
+                <NumericInput label={t('conditionRating')} id="conditionRating" name="conditionRating" defaultValue={String(editCar.conditionRating || 8)} hint="1 (poor) to 10 (excellent)" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('status')}</label>
-                <Select
-                  id="status"
-                  name="status"
+                <Select label={t('status')} id="status" name="status"
                   defaultValue={editCar.status}
                   options={statusOptions.filter(o => o.value !== '')}
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('purchasePrice')}</label>
-              <Input id="purchasePrice" name="purchasePrice" type="number" defaultValue={editCar.purchasePrice} required min="0" step="1000" />
+              <NumericInput label={t('purchasePrice')} id="purchasePrice" name="purchasePrice" required defaultValue={String(editCar.purchasePrice ?? '')} hint="e.g. 20,00,000 = 20 Lakh" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('notes')}</label>
-              <Input id="notes" name="notes" type="textarea" rows={3} defaultValue={editCar.notes} />
+              <Input label={t('notes')} id="notes" name="notes" type="textarea" rows={3} defaultValue={editCar.notes} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{t('description')}</label>
-              <Input id="description" name="description" type="textarea" rows={3} defaultValue={editCar.description} />
+              <Input label={t('description')} id="description" name="description" type="textarea" rows={3} defaultValue={editCar.description} />
             </div>
             <div className="flex justify-end gap-3 pt-4">
               <Button type="button" variant="outline" onClick={() => setEditCar(null)}>

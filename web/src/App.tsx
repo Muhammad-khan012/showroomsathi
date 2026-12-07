@@ -42,7 +42,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ToastProvider>
-          <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <Router>
             <ErrorBoundary>
               <div className="antialiased text-text">
                 <Suspense fallback={<div className="min-h-screen bg-surface p-6" />}>
