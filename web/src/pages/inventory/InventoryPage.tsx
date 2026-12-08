@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../components/auth/AuthContext';
 import { api } from '../../lib/api';
@@ -55,6 +55,13 @@ const InventoryPage = () => {
   const [editCar, setEditCar] = React.useState<CarListItem | null>(null);
   const [viewCar, setViewCar] = React.useState<CarListItem | null>(null);
 
+  const urlSearch = searchParams.get('search');
+  React.useEffect(() => {
+    if (urlSearch === null) return;
+    setSearch(urlSearch);
+    setDebouncedSearch(urlSearch);
+  }, [urlSearch]);
+
   // Debounce search
   React.useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search), 300);
@@ -64,12 +71,13 @@ const InventoryPage = () => {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['cars', user?.id, user?.showroomId, debouncedSearch, statusFilter],
     queryFn: async () => {
-      const params: any = { search: debouncedSearch };
+      const params: any = { search: debouncedSearch, limit: 100 };
       if (statusFilter) params.status = statusFilter;
       const res = await api.get('/cars', { params });
       return res.data.cars || [];
     },
     enabled: !!user?.showroomId,
+    placeholderData: keepPreviousData,
   });
 
   const createCarMutation = useMutation({

@@ -50,12 +50,12 @@ export async function listCars(req: Request, res: Response) {
     include: { showroom: { select: { name: true } } },
   });
 
-  const q = (search as string | undefined)?.toLowerCase().trim();
-  const filtered = q
+  const words = String(search || '').toLowerCase().split(' ').filter(Boolean);
+  const filtered = words.length
     ? allCars.filter((c: any) =>
-        [c.make, c.model, c.registrationNo, c.chassisNo]
-          .filter(Boolean)
-          .some((v: string) => String(v).toLowerCase().includes(q))
+        words.every((w) =>
+          [c.make, c.model, c.variant, c.year, c.color, c.registrationNo, c.chassisNo]
+            .join(' ').toLowerCase().includes(w))
       )
     : allCars;
 
