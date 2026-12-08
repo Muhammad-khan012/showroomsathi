@@ -206,17 +206,19 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
             </div>
           </div>
 
-          <div className="flex-1 max-w-2xl">
-            <div className="relative">
-              <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder={t('search')}
-                onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/inventory?search=${encodeURIComponent((e.target as any).value)}`); }}
-                className="w-full pl-9 pr-4 py-2 rounded-xl border border-gray-300 bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-              />
+          {location.pathname !== '/inventory' && (
+            <div className="flex-1 max-w-2xl">
+              <div className="relative">
+                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder={t('search')}
+                  onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/inventory?search=${encodeURIComponent((e.target as any).value)}`); }}
+                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-gray-300 bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex items-center gap-3">
             <button onClick={toggleLang} className="px-3 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 border border-gray-200 dark:text-gray-300 dark:hover:bg-gray-700 dark:border-gray-600">

@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../components/auth/AuthContext';
 import { api } from '../../lib/api';
 import { Card } from '../../components/ui/Card';
@@ -46,21 +45,15 @@ const InventoryPage = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [view, setView] = React.useState<'grid' | 'list'>('grid');
-  const [searchParams] = useSearchParams();
-  const [search, setSearch] = React.useState(searchParams.get('search') || '');
-  const [debouncedSearch, setDebouncedSearch] = React.useState(searchParams.get('search') || '');
+  const [search, setSearch] = React.useState('');
+  const [debouncedSearch, setDebouncedSearch] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<string>('');
   const [showFilter, setShowFilter] = React.useState(false);
   const [addCarOpen, setAddCarOpen] = React.useState(false);
   const [editCar, setEditCar] = React.useState<CarListItem | null>(null);
   const [viewCar, setViewCar] = React.useState<CarListItem | null>(null);
 
-  const urlSearch = searchParams.get('search');
-  React.useEffect(() => {
-    if (urlSearch === null) return;
-    setSearch(urlSearch);
-    setDebouncedSearch(urlSearch);
-  }, [urlSearch]);
+  // Local search state is the single source of truth; URL search param is not synced.
 
   // Debounce search
   React.useEffect(() => {
@@ -190,19 +183,6 @@ const handleExport = () => {
     window.URL.revokeObjectURL(url);
   };
 
-  if (isLoading) {
-    return (
-      <div className="p-6">
-        <h1 className="text-2xl font-bold mb-6">{t('inventory')}</h1>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <Skeleton key={i} className="h-64" />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   if (error) {
     return (
       <div className="p-6">
@@ -297,11 +277,15 @@ const handleExport = () => {
             <List className="w-4 h-4" />
           </button>
         </div>
-        <p className="text-sm text-gray-500">{data.length} {t('carsInInventory')}</p>
+        <p className="text-sm text-gray-500">{(data ?? []).length} {t('carsInInventory')}</p>
       </div>
 
       <div className={view === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4' : 'space-y-3'}>
-        {data.length === 0 ? (
+        {isLoading && (!data || (data as any).length === 0) ? (
+          [1, 2, 3, 4, 5, 6].map((i) => (
+            <Skeleton key={i} className="h-64" />
+          ))
+        ) : (data?.length ?? 0) === 0 ? (
           <EmptyState
             title={t('noCars')}
             subtitle={t('noCarsDesc')}
