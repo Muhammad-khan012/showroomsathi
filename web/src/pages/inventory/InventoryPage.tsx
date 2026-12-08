@@ -234,6 +234,13 @@ const handleExport = () => {
               onChange={handleSearch}
               className="pl-9 pr-4 py-2 w-64 rounded-xl border border-gray-300 bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] text-sm"
             />
+            {search && (
+              <button
+                onClick={() => { setSearch(''); setDebouncedSearch(''); }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                aria-label="clear search"
+              >×</button>
+            )}
           </div>
           <button
             className={`btn-ghost ${showFilter ? 'bg-gray-100' : ''}`}
