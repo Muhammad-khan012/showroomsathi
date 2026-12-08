@@ -44,10 +44,37 @@
   }
   .lang-ur aside, .lang-ur table, .lang-ur button, .lang-ur td, .lang-ur th {
     font-size: 16px;
+  }
+  html.lang-ur:not(.dark) aside,
+  html.lang-ur:not(.dark) table,
+  html.lang-ur:not(.dark) td,
+  html.lang-ur:not(.dark) th {
     color: #0F172A;
   }
+  html.lang-ur.dark aside,
+  html.lang-ur.dark table,
+  html.lang-ur.dark td,
+  html.lang-ur.dark th {
+    color: #E5E7EB;
+  }
   .lang-ur .text-gray-500, .lang-ur .text-gray-400, .lang-ur .text-gray-600 {
+    /* light mode only */
+  }
+  html.lang-ur:not(.dark) .text-gray-500,
+  html.lang-ur:not(.dark) .text-gray-400,
+  html.lang-ur:not(.dark) .text-gray-600 {
     color: #0F172A;
+  }
+  html.lang-ur.dark .text-gray-500,
+  html.lang-ur.dark .text-gray-400,
+  html.lang-ur.dark .text-gray-600 {
+    color: #E5E7EB;
+  }
+  /* keep coloured buttons white in Urdu mode */
+  .lang-ur .btn-primary, .lang-ur .btn-primary *,
+  .lang-ur .btn-success, .lang-ur .btn-success *,
+  .lang-ur .btn-danger, .lang-ur .btn-danger * {
+    color: #fff;
   }
 
   html.lang-ur {
