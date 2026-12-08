@@ -114,11 +114,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clearClientState]);
 
   const logout = useCallback(() => {
+    try {
+      [TOKEN_KEY, REFRESH_KEY, USER_KEY, VERSION_KEY].forEach((key) => {
+        localStorage.removeItem(key);
+      });
+    } catch {
+      // ignore
+    }
+    queryClient.clear();
     setToken(null);
     setRefreshToken(null);
     setUser(null);
-    clearClientState();
-  }, [clearClientState]);
+    window.location.replace('/login');
+  }, [queryClient]);
 
   const value = {
     user,

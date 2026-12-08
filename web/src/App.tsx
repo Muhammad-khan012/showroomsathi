@@ -30,6 +30,14 @@ const PurchasesPage = React.lazy(() => import('./pages/purchases/PurchasesPage')
 const InstallmentsPage = React.lazy(() => import('./pages/installments/InstallmentsPage'));
 const ReportsPage = React.lazy(() => import('./pages/reports/ReportsPage'));
 const SettingsPage = React.lazy(() => import('./pages/settings/SettingsPage'));
+const DocumentsPage = React.lazy(() => import('./pages/documents/DocumentsPage'));
+const PaymentsPage = React.lazy(() => import('./pages/payments/PaymentsPage'));
+const ChequesPage = React.lazy(() => import('./pages/cheques/ChequesPage'));
+const ExpensesPage = React.lazy(() => import('./pages/expenses/ExpensesPage'));
+const StaffPage = React.lazy(() => import('./pages/staff/StaffPage'));
+const BrokersPage = React.lazy(() => import('./pages/brokers/BrokersPage'));
+const NotificationsPage = React.lazy(() => import('./pages/notifications/NotificationsPage'));
+const AuditPage = React.lazy(() => import('./pages/audit/AuditPage'));
 
 // Error pages
 const NotFoundPage = React.lazy(() => import('./pages/errors/NotFoundPage'));
@@ -69,6 +77,14 @@ export default function App() {
                         <Route path="sales" element={<SalesPage />} />
                         <Route path="purchases" element={<PurchasesPage />} />
                         <Route path="installments" element={<InstallmentsPage />} />
+                        <Route path="payments" element={<PaymentsPage />} />
+                        <Route path="cheques" element={<ChequesPage />} />
+                        <Route path="expenses" element={<ExpensesPage />} />
+                        <Route path="documents" element={<DocumentsPage />} />
+                        <Route path="staff" element={<StaffPage />} />
+                        <Route path="brokers" element={<BrokersPage />} />
+                        <Route path="notifications" element={<NotificationsPage />} />
+                        <Route path="audit-log" element={<AuditPage />} />
                         <Route path="reports" element={<ReportsPage />} />
                         <Route path="settings" element={<SettingsPage />} />
                       </Route>

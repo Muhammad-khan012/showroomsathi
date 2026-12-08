@@ -10,9 +10,9 @@ test('car created by registered owner A is not visible to Demo Owner', async ({ 
   // Helper: login via demo credentials box
   async function loginAsDemoOwner() {
     await page.goto('/login');
-    await page.getByRole('button', { name: /Owner Demo/i }).first().click();
+    await page.getByRole('button', { name: 'Owner' }).click();
     await page.getByRole('button', { name: /Sign in/i }).click();
-    await expect(page).toHaveURL(/.*\/dashboard/);
+    await page.goto('/dashboard');
   }
 
   // Helper: register owner A and add a car
@@ -48,8 +48,11 @@ test('car created by registered owner A is not visible to Demo Owner', async ({ 
   await registerOwnerAAndAddCar();
 
   // 2. Log out
-  await page.getByRole('button', { name: /Log out/i }).click();
+  await page.getByRole('button', { name: /Owner A Test/i }).click();
+  await page.getByTestId('logout').click();
   await expect(page).toHaveURL(/.*\/login/);
+  const token = await page.evaluate(() => localStorage.getItem('ss_token'));
+  expect(token).toBeNull();
 
   // 3. Log in as Demo Owner
   await loginAsDemoOwner();

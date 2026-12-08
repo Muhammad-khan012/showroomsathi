@@ -8,22 +8,22 @@ import { Badge } from '../ui/Badge';
 import { useAuth } from '../auth/AuthContext';
 
 const MENU_ITEMS = [
-  { key: 'dashboard', label: 'dashboard', labelUr: 'ڈیش بورڈ', path: '/dashboard', icon: LayoutDashboard, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
-  { key: 'inventory', label: 'inventory', labelUr: 'انوینٹری', path: '/inventory', icon: Car, roles: ['OWNER', 'MANAGER', 'SALESMAN'] },
-  { key: 'leads', label: 'leads', labelUr: 'لیڈز', path: '/leads', icon: UserCheck, roles: ['OWNER', 'MANAGER', 'SALESMAN'] },
-  { key: 'sales', label: 'sales', labelUr: 'فروخت', path: '/sales', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
-  { key: 'purchases', label: 'purchases', labelUr: 'خریداری', path: '/purchases', icon: ShoppingCart, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
-  { key: 'installments', label: 'installments', labelUr: 'اقساط', path: '/installments', icon: Calendar, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
-  { key: 'payments', label: 'payments', labelUr: 'ادائیگی', path: '/payments', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
-  { key: 'cheques', label: 'cheques', labelUr: 'چیک', path: '/cheques', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
-  { key: 'expenses', label: 'expenses', labelUr: 'اخرجات', path: '/expenses', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
-  { key: 'documents', label: 'documents', labelUr: 'دستاویزات', path: '/documents', icon: FileText, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
-  { key: 'staff', label: 'staff', labelUr: 'عملہ', path: '/staff', icon: Users, roles: ['OWNER', 'MANAGER'] },
-  { key: 'brokers', label: 'brokers', labelUr: 'بروکرز', path: '/brokers', icon: Users, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
-  { key: 'notifications', label: 'notifications', labelUr: 'نوٹیفیکیشنز', path: '/notifications', icon: Bell, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
-  { key: 'auditLog', label: 'auditLog', labelUr: 'آڈیٹ لاگ', path: '/audit-log', icon: Shield, roles: ['OWNER'] },
-  { key: 'reports', label: 'reports', labelUr: 'رپورٹس', path: '/reports', icon: BarChart3, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
-  { key: 'settings', label: 'settings', labelUr: 'ترتیبات', path: '/settings', icon: Settings, roles: ['OWNER', 'MANAGER'] },
+  { key: 'dashboard', path: '/dashboard', icon: LayoutDashboard, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
+  { key: 'inventory', path: '/inventory', icon: Car, roles: ['OWNER', 'MANAGER', 'SALESMAN'] },
+  { key: 'leads', path: '/leads', icon: UserCheck, roles: ['OWNER', 'MANAGER', 'SALESMAN'] },
+  { key: 'sales', path: '/sales', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
+  { key: 'purchases', path: '/purchases', icon: ShoppingCart, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
+  { key: 'installments', path: '/installments', icon: Calendar, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
+  { key: 'payments', path: '/payments', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
+  { key: 'cheques', path: '/cheques', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
+  { key: 'expenses', path: '/expenses', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
+  { key: 'documents', path: '/documents', icon: FileText, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
+  { key: 'staff', path: '/staff', icon: Users, roles: ['OWNER', 'MANAGER'] },
+  { key: 'brokers', path: '/brokers', icon: Users, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
+  { key: 'notifications', path: '/notifications', icon: Bell, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
+  { key: 'auditLog', path: '/audit-log', icon: Shield, roles: ['OWNER'] },
+  { key: 'reports', path: '/reports', icon: BarChart3, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
+  { key: 'settings', path: '/settings', icon: Settings, roles: ['OWNER', 'MANAGER'] },
 ];
 
 interface ShellLayoutProps {
@@ -38,6 +38,7 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [darkMode] = React.useState(false);
+  const [profileOpen, setProfileOpen] = React.useState(false);
 
   const language = i18nInstance.language || 'en';
   const dir = getLanguageDir(language);
@@ -48,10 +49,7 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
   };
 
   const handleLogout = () => {
-    if (window.confirm(t('logoutConfirm'))) {
-      logout();
-      navigate('/login');
-    }
+    logout();
   };
 
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`);
@@ -114,7 +112,7 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
                 }`}
               >
                 <Icon className="w-5 h-5" />
-                {t(item.labelUr || item.label)}
+                {t(`nav.${item.key}`)}
               </button>
             );
           })}
@@ -127,9 +125,6 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
               <p className="text-xs text-gray-500 capitalize">{user?.role}</p>
             </div>
           </div>
-          <button onClick={handleLogout} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#DC2626] hover:bg-red-50 rounded-xl">
-            <LogOut className="w-4 h-4" /> {t('logout')}
-          </button>
         </div>
       </aside>
 
@@ -164,16 +159,11 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
                 }`}
               >
                 <Icon className="w-5 h-5" />
-                {t(item.labelUr || item.label)}
+                {t(`nav.${item.key}`)}
               </button>
             );
           })}
         </nav>
-        <div className="p-4 border-t">
-          <button onClick={handleLogout} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#DC2626] hover:bg-red-50 rounded-xl">
-            <LogOut className="w-4 h-4" /> {t('logout')}
-          </button>
-        </div>
       </div>
 
       {/* Main content area */}
@@ -215,13 +205,21 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
               <Bell className="w-5 h-5" />
               <Badge variant="danger" className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#DC2626] border border-white" />
             </button>
-            <div className="flex items-center gap-2 ml-4">
-              <Avatar name={user?.name} size="md" />
-              <div className="hidden md:block">
-                <p className="text-sm font-semibold text-[#0F172A]">{user?.name}</p>
-                <p className="text-xs text-gray-500 capitalize">{user?.role}</p>
-              </div>
-              <button onClick={handleLogout} className="text-xs text-[#DC2626] hover:underline">{t('logout')}</button>
+            <div className="relative flex items-center gap-2 ml-4">
+              <button onClick={() => setProfileOpen((p) => !p)} className="flex items-center gap-2">
+                <Avatar name={user?.name} size="md" />
+                <div className="hidden md:block text-left">
+                  <p className="text-sm font-semibold text-[#0F172A]">{user?.name}</p>
+                  <p className="text-xs text-gray-500 capitalize">{user?.role}</p>
+                </div>
+              </button>
+              {profileOpen && (
+                <div className="absolute right-0 top-full mt-2 w-48 bg-white border rounded-xl shadow-lg z-50">
+                  <button data-testid="logout" onClick={handleLogout} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#DC2626] hover:bg-red-50 rounded-xl">
+                    <LogOut className="w-4 h-4" /> {t('logout')}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

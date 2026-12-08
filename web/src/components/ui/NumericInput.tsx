@@ -67,6 +67,27 @@ export const NumericInput = React.forwardRef<HTMLInputElement, NumericInputProps
     };
 
     const shownValue = isControlled ? formatNumber(String(valueProp)) : display;
+    const currentDigits = shownValue.replace(/\\D/g, '');
+
+    const isPriceField = /price/i.test(name || '') || /price/i.test(label || '');
+
+    const amountInWords = (digits: string): string => {
+      if (!digits) return '';
+      const n = Number(digits);
+      if (!n) return '';
+      const fmt = (v: number) => {
+        const s = v.toFixed(2).replace(/\\.?0+$/, '');
+        return s;
+      };
+      if (n >= 10000000) return fmt(n / 10000000) + ' Crore';
+      if (n >= 100000) return fmt(n / 100000) + ' Lakh';
+      if (n >= 1000) return fmt(n / 1000) + ' Thousand';
+      return digits;
+    };
+
+    const liveHint = isPriceField
+      ? (currentDigits ? amountInWords(currentDigits) : (hint || ''))
+      : (hint || '');
 
     return (
       <div className="w-full">
@@ -92,7 +113,7 @@ export const NumericInput = React.forwardRef<HTMLInputElement, NumericInputProps
             {...props}
           />
           {error && <p className="text-[#DC2626] text-xs mt-1 font-medium">{error}</p>}
-          {hint && !error && <p className="text-gray-500 text-xs mt-1">{hint}</p>}
+          {liveHint && !error && <p className="text-gray-500 text-xs mt-1">{liveHint}</p>}
         </div>
       </div>
     );
