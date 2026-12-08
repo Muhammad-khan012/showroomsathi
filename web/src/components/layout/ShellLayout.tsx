@@ -2,13 +2,13 @@ import * as React from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { getLanguageDir } from '../../i18n';
 import { useTranslation } from 'react-i18next';
-import { LayoutDashboard, ShoppingCart, Car, DollarSign, Globe, Moon, Calendar, UserCheck, BarChart3, Settings, Menu, LogOut, X, Bell, FileText, Users, Shield } from 'lucide-react';
-import { Avatar } from '../ui/Avatar';
+import { LayoutDashboard, ShoppingCart, Car, DollarSign, Globe, Moon, Calendar, UserCheck, BarChart3, Settings, Menu, LogOut, X, Bell, Users, Shield } from 'lucide-react';import { Avatar } from '../ui/Avatar';
 import { Badge } from '../ui/Badge';
 import { useAuth } from '../auth/AuthContext';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
-
+import logo from '../../assets/logo.svg';
+import logoMark from '../../assets/logo-mark.svg';
 const MENU_ITEMS = [
   { key: 'dashboard', path: '/dashboard', icon: LayoutDashboard, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
   { key: 'inventory', path: '/inventory', icon: Car, roles: ['OWNER', 'MANAGER', 'SALESMAN'] },
@@ -19,8 +19,7 @@ const MENU_ITEMS = [
   { key: 'payments', path: '/payments', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
   { key: 'cheques', path: '/cheques', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
   { key: 'expenses', path: '/expenses', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
-  { key: 'documents', path: '/documents', icon: FileText, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
-  { key: 'staff', path: '/staff', icon: Users, roles: ['OWNER', 'MANAGER'] },
+  // Documents removed: no backend endpoint exists  { key: 'staff', path: '/staff', icon: Users, roles: ['OWNER', 'MANAGER'] },
   { key: 'brokers', path: '/brokers', icon: Users, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
   { key: 'notifications', path: '/notifications', icon: Bell, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
   { key: 'auditLog', path: '/audit-log', icon: Shield, roles: ['OWNER'] },
@@ -76,6 +75,7 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
 
   const menuItems = MENU_ITEMS.filter((item) => item.roles.includes(user?.role || 'SALESMAN'));
 
+  const queryClient = useQueryClient();
   const { data: notifs } = useQuery({
     queryKey: ['notifications', user?.id],
     queryFn: async () => { const res = await api.get('/notifications'); return res.data; },
@@ -84,6 +84,13 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
 
   const notificationsList = notifs?.notifications || notifs || [];
   const unreadCount = notificationsList.filter((n: any) => !n.read).length;
+
+  const markAllRead = useMutation({
+    mutationFn: async () => {
+      await Promise.all(notificationsList.filter((n: any) => !n.read).map((n: any) => api.post(`/notifications/${n.id}/read`)));
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+  });
 
   React.useEffect(() => {
     document.documentElement.dir = dir;
@@ -106,7 +113,7 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
         </button>
         <div className="flex items-center gap-2">
           <button onClick={() => navigate('/dashboard')} className="flex items-center gap-2 hover:opacity-80 transition-opacity" aria-label="Go to dashboard">
-            <img src="/src/assets/logo-mark.svg" alt="Logo" className="h-8 w-8" />
+            <img src={logoMark} alt="Logo" className="h-8 w-8" />
             <span className="font-bold text-xl tracking-tight">ShowroomSathi</span>
           </button>
         </div>
@@ -119,7 +126,7 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
       <aside className={`hidden md:flex flex-col w-64 border-r border-gray-200 bg-white shadow-sm fixed inset-y-0 left-0 z-20 dark:bg-gray-900 dark:border-gray-800`}>
         <div className="p-6 border-b border-gray-100 flex items-center gap-3 dark:border-gray-800">
           <button onClick={() => navigate('/dashboard')} className="flex items-center gap-3 hover:opacity-80 transition-opacity" aria-label="Go to dashboard">
-            <img src="/src/assets/logo.svg" alt="Logo" className="h-10 w-10" />
+            <img src={logo} alt="Logo" className="h-10 w-10" />
             <span className="font-bold text-xl tracking-tight dark:text-white">ShowroomSathi</span>
           </button>
         </div>
@@ -153,7 +160,7 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
         <div className="px-4 py-4 border-b flex justify-between items-center dark:border-gray-800">
           <div className="flex items-center gap-2">
             <button onClick={() => { navigate('/dashboard'); setMobileMenuOpen(false); }} className="flex items-center gap-2 hover:opacity-80 transition-opacity" aria-label="Go to dashboard">
-              <img src="/src/assets/logo-mark.svg" alt="Logo" className="h-8 w-8" />
+              <img src={logoMark} alt="Logo" className="h-8 w-8" />
               <span className="font-bold text-xl tracking-tight dark:text-white">ShowroomSathi</span>
             </button>
           </div>
@@ -193,7 +200,7 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
             </button>
             <div className="flex items-center gap-2">
               <button onClick={() => navigate('/dashboard')} className="flex items-center gap-2 hover:opacity-80 transition-opacity" aria-label="Go to dashboard">
-                <img src="/src/assets/logo.svg" alt="Logo" className="h-8 w-8" />
+                <img src={logo} alt="Logo" className="h-8 w-8" />
                 <span className="font-bold text-xl tracking-tight dark:text-white">ShowroomSathi</span>
               </button>
             </div>
@@ -230,8 +237,7 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
                 <div className="absolute right-0 top-full mt-2 w-80 bg-white border rounded-xl shadow-lg z-50 dark:bg-gray-800 dark:border-gray-700">
                   <div className="p-3 border-b dark:border-gray-700 flex justify-between items-center">
                     <span className="font-semibold dark:text-white">Notifications</span>
-                    <button className="text-xs text-blue-600 hover:underline">Mark all read</button>
-                  </div>
+                    <button onClick={() => markAllRead.mutate()} className="text-xs text-blue-600 hover:underline">Mark all read</button>                  </div>
                   <div className="max-h-64 overflow-y-auto">
                     {notificationsList.length === 0 ? (
                       <div className="p-4 text-center text-gray-500 text-sm">No notifications</div>
