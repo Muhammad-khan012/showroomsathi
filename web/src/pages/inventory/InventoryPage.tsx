@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../components/auth/AuthContext';
 import { api } from '../../lib/api';
 import { Card } from '../../components/ui/Card';
@@ -45,8 +46,9 @@ const InventoryPage = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [view, setView] = React.useState<'grid' | 'list'>('grid');
-  const [search, setSearch] = React.useState('');
-  const [debouncedSearch, setDebouncedSearch] = React.useState('');
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = React.useState(searchParams.get('search') || '');
+  const [debouncedSearch, setDebouncedSearch] = React.useState(searchParams.get('search') || '');
   const [statusFilter, setStatusFilter] = React.useState<string>('');
   const [showFilter, setShowFilter] = React.useState(false);
   const [addCarOpen, setAddCarOpen] = React.useState(false);
