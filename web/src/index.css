@@ -3,6 +3,14 @@
 @tailwind utilities;
 
 @layer base {
+  @font-face {
+    font-family: 'Noto Nastaliq Urdu';
+    src: url('/fonts/NotoNastaliqUrdu.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
   :root {
     --radius: 0.875rem;
     --primary: #1E3A8A;
@@ -25,9 +33,25 @@
     @apply text-text font-semibold tracking-tight;
   }
 
-  [lang="ur"], .urdu {
-    font-family: 'Jameel Noori Nastaliq', 'Noto Nastaliq Urdu', serif;
-    line-height: 1.9;
+  .lang-ur {
+    font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaliq', serif;
+    line-height: 2.0;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+  .lang-ur h1, .lang-ur h2, .lang-ur h3, .lang-ur h4, .lang-ur h5, .lang-ur h6 {
+    font-weight: 700;
+  }
+  .lang-ur aside, .lang-ur table, .lang-ur button, .lang-ur td, .lang-ur th {
+    font-size: 16px;
+    color: #0F172A;
+  }
+  .lang-ur .text-gray-500, .lang-ur .text-gray-400, .lang-ur .text-gray-600 {
+    color: #0F172A;
+  }
+
+  html.lang-ur {
+    font-size: 18px;
   }
 
   * {

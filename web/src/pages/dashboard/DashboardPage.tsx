@@ -42,7 +42,7 @@ const DashboardPage = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
 
-  const { data, isLoading, error, refetch } = useQuery<DashboardResponse>({
+  const { data, isLoading, error, refetch, isFetching } = useQuery<DashboardResponse>({
     queryKey: ['dashboard', user?.id, user?.showroomId],
     queryFn: async () => {
       const res = await api.get('/dashboard');
@@ -128,7 +128,7 @@ const DashboardPage = () => {
         <h1 className="text-2xl font-bold text-[#0F172A]">{t('dashboard')}</h1>
         <div className="flex items-center gap-2">
           <button className="btn-ghost text-sm" onClick={() => refetch()} title="Refresh">
-            <Loader2 className="w-4 h-4" />
+            <Loader2 className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} />
           </button>
           <button className="btn-primary text-sm">
             {t('todaySummary')}
@@ -140,16 +140,12 @@ const DashboardPage = () => {
         <StatCard
           title={t('todaySales')}
           value={formatPKR(todaySalesAmount)}
-          trend="neutral"
-          trendValue={monthSalesAmount > 0 ? `+${((todaySalesAmount / monthSalesAmount) * 100).toFixed(0)}%` : '—'}
           icon={<DollarSign className="w-5 h-5 text-[#1E3A8A]" />}
           color="blue"
         />
         <StatCard
           title={t('monthSales')}
           value={formatPKR(monthSalesAmount)}
-          trend="neutral"
-          trendValue={monthSalesAmount > 0 ? `+${((monthSalesAmount / (monthSalesAmount || 1)) * 100).toFixed(0)}%` : '—'}
           icon={<Activity className="w-5 h-5 text-[#16A34A]" />}
           color="green"
         />

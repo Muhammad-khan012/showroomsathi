@@ -96,6 +96,7 @@ const InventoryPage = () => {
       toast({ id: 'car-updated', title: t('success'), description: t('editCar') + ' ' + t('success'), variant: 'success' });
       setEditCar(null);
       queryClient.invalidateQueries({ queryKey: ['cars'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
     onError: (err: unknown) => {
       const error = err as { response?: { data?: { error?: string } } };

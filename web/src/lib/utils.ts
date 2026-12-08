@@ -1,7 +1,14 @@
+import i18n from '../i18n';
+
 export function formatPKR(amount: number | string | null | undefined): string {
-  if (amount == null) return 'Rs. 0';
+  const isUr = i18n.language === 'ur';
+  const rs = isUr ? 'روپے' : 'Rs.';
+  const crore = isUr ? 'کروڑ' : 'Crore';
+  const lakh = isUr ? 'لاکھ' : 'Lakh';
+
+  if (amount == null) return `${rs} 0`;
   const num = typeof amount === 'string' ? parseFloat(amount) : amount;
-  if (isNaN(num)) return 'Rs. 0';
+  if (isNaN(num)) return `${rs} 0`;
 
   // Indian/Pakistan numbering: lakhs and crores
   const abs = Math.abs(num);
@@ -9,15 +16,15 @@ export function formatPKR(amount: number | string | null | undefined): string {
 
   if (abs >= 10000000) {
     // 1 crore+
-    const crores = (abs / 10000000).toFixed(2);
-    return `${sign}Rs. ${crores} Crore`;
+    const crores = (abs / 10000000);
+    return `${sign}${rs} ${Number.isInteger(crores) ? crores : crores.toFixed(2)} ${crore}`;
   }
   if (abs >= 100000) {
     // 1 lakh+
-    const lakhs = (abs / 100000).toFixed(2);
-    return `${sign}Rs. ${lakhs} Lakh`;
+    const lakhs = (abs / 100000);
+    return `${sign}${rs} ${Number.isInteger(lakhs) ? lakhs : lakhs.toFixed(2)} ${lakh}`;
   }
-  return `${sign}Rs. ${abs.toLocaleString('en-IN')}`;
+  return `${sign}${rs} ${abs.toLocaleString('en-IN')}`;
 }
 
 export function formatPhone(pkPhone: string): string {
