@@ -40,27 +40,27 @@ export async function listCars(req: Request, res: Response) {
   const where: any = { showroomId, deletedAt: null };
   if (status) where.status = status;
   if (make) where.make = { contains: make as string };
-  if (search) {
-    where.OR = [
-      { make: { contains: search as string } },
-      { model: { contains: search as string } },
-      { registrationNo: { contains: search as string } },
-      { chassisNo: { contains: search as string } },
-    ];
-  }
 
-  const [cars, total] = await Promise.all([
-    prisma.car.findMany({
-      where,
-      skip,
-      take: limitNum,
-      orderBy: { stockAddedAt: 'desc' },
-      include: {
-        showroom: { select: { name: true } },
-      },
-    }),
-    prisma.car.count({ where }),
-  ]);
+  // TiDB/MySQL default collation is binary (case-sensitive), so Prisma's
+  // `contains` (LIKE) misses "Alto" when searching "alto". Filter in JS
+  // with toLowerCase so both casings work.
+  const allCars = await prisma.car.findMany({
+    where,
+    orderBy: { stockAddedAt: 'desc' },
+    include: { showroom: { select: { name: true } } },
+  });
+
+  const q = (search as string | undefined)?.toLowerCase().trim();
+  const filtered = q
+    ? allCars.filter((c: any) =>
+        [c.make, c.model, c.registrationNo, c.chassisNo]
+          .filter(Boolean)
+          .some((v: string) => String(v).toLowerCase().includes(q))
+      )
+    : allCars;
+
+  const total = filtered.length;
+  const cars = filtered.slice(skip, skip + limitNum);
 
   res.json({
     cars: cars.map((c: any) => {
