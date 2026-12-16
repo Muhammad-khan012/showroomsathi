@@ -38,8 +38,9 @@ model UserShowroom {
   id         String   @id @default(uuid())
   userId     String
   showroomId String
-  role       Role     @default(SALESMAN)
-  createdAt  DateTime @default(now())
+  role         Role     @default(SALESMAN)
+  allowedPages Json?
+  createdAt    DateTime @default(now())
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   showroom   Showroom @relation(fields: [showroomId], references: [id], onDelete: Cascade)
 
