@@ -159,10 +159,13 @@ const LandingPage = () => {
           <p className="text-blue-100 mb-8 max-w-xl mx-auto">
             {t('readyToStartDesc', 'Create your account and add your first car in minutes.')}
           </p>
-          <Button onClick={goRegister} className="bg-white text-[#1E3A8A] hover:bg-blue-50 hover:text-[#1E40AF] font-semibold text-lg px-8 py-3">
-            {t('createAccount', 'Create account')}
-            <ArrowRight className="w-5 h-5 ms-2 rtl:rotate-180" />
-          </Button>
+          <button
+  onClick={goRegister}
+  className="inline-flex items-center justify-center rounded-lg bg-white px-8 py-3 text-lg font-semibold text-[#1E3A8A] transition-colors hover:bg-blue-50"
+>
+  {t('createAccount', 'Create account')}
+  <ArrowRight className="w-5 h-5 ms-2 rtl:rotate-180" />
+</button>
         </div>
       </main>
     </div>
