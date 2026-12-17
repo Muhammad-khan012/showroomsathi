@@ -91,7 +91,6 @@ const ShellLayoutInner = ({}: ShellLayoutProps) => {
   }, [language, dir]);
 
   return (
-    <ThemeProvider>
       <div className="min-h-screen bg-surface text-text" dir={dir} lang={language}>
       {/* Mobile top bar */}
       <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b shadow-sm z-40 dark:bg-gray-800 dark:border-gray-700">
