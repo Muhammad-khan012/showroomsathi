@@ -32,7 +32,7 @@ interface ShellLayoutProps {
   children?: React.ReactNode;
 }
 
-export const ShellLayout = ({}: ShellLayoutProps) => {
+const ShellLayoutInner = ({}: ShellLayoutProps) => {
   const { user, logout } = useAuth();
   const { t, i18n: i18nInstance } = useTranslation();
   const navigate = useNavigate();
@@ -272,8 +272,13 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
         <Outlet />
       </div>
     </div>
-    </ThemeProvider>
-  );
+   );
 };
+
+export const ShellLayout = (props: ShellLayoutProps) => (
+  <ThemeProvider>
+    <ShellLayoutInner {...props} />
+  </ThemeProvider>
+);
 
 export default ShellLayout;
