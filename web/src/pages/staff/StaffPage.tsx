@@ -42,13 +42,14 @@ const getRoleLabel = (role: string, t: any) => {
   return role;
 };
 
+const ROLE_DEFAULTS: Record<string, string[]> = {
+  MANAGER: ['dashboard', 'inventory', 'leads', 'sales', 'purchases', 'installments', 'payments', 'cheques', 'expenses', 'brokers', 'notifications', 'audit', 'reports'],
+  SALESMAN: ['dashboard', 'inventory', 'leads', 'sales'],
+  ACCOUNTANT: ['dashboard', 'payments', 'cheques', 'expenses', 'installments', 'reports', 'brokers'],
+};
+
 const getEffectivePages = (staff: StaffMember): string[] => {
-  const DEFAULTS: Record<string, string[]> = {
-    MANAGER: ['dashboard','inventory','leads','sales','purchases','installments','payments','cheques','expenses','brokers','notifications','audit','reports'],
-    SALESMAN: ['dashboard','inventory','leads','sales'],
-    ACCOUNTANT: ['dashboard','payments','cheques','expenses','installments','reports','brokers'],
-  };
-  return staff.allowedPages?.length ? staff.allowedPages : (DEFAULTS[staff.role] ?? []);
+  return staff.allowedPages?.length ? staff.allowedPages : (ROLE_DEFAULTS[staff.role] ?? []);
 };
 
 const StaffPage = () => {
@@ -62,7 +63,7 @@ const StaffPage = () => {
   const [formPassword, setFormPassword] = useState('');
   const [formRole, setFormRole] = useState<string>('SALESMAN');
   const [pageChecks, setPageChecks] = useState<Record<string, boolean>>({});
-  const [showDeactivateConfirm, setShowDeactivateConfirm] = useState<{ staffId: string | null; name: string } | null>(null);
+  const [showDeactivateConfirm, setShowDeactivateConfirm] = useState<{ staffId: string | null; name: string; active: boolean } | null>(null);
   const [resetPasswordValue, setResetPasswordValue] = useState('');
 
   const { data, isLoading, error, refetch } = useQuery({
@@ -89,9 +90,27 @@ const StaffPage = () => {
     setShowAddStaff(false);
   };
 
+  const pageLabel = (key: string) => t(key === 'audit' ? 'nav.auditLog' : `nav.${key}`);
+
+  const checksFor = (role: string) => {
+    const pages = ROLE_DEFAULTS[role] ?? [];
+    const c: Record<string, boolean> = {};
+    PAGE_KEYS.forEach(k => { c[k] = pages.includes(k); });
+    return c;
+  };
+
+  const openAddForm = () => {
+    resetForm();
+    setPageChecks(checksFor('SALESMAN'));
+    setShowAddStaff(true);
+  };
+
   const handleAddStaff = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formName || !formEmail || (!editingStaff && !formPassword) || !formRole) return;
+    if (!formName.trim() || !formEmail.trim() || !formRole || (!editingStaff && !formPassword) || (formPassword && formPassword.length < 8)) {
+      toast({ id: 'staff-validate', title: t('error'), description: 'Name, email, role and a password of at least 8 characters are required', variant: 'destructive' });
+      return;
+    }
     const pages = Object.keys(pageChecks).filter(k => pageChecks[k]);
     try {
       if (editingStaff) {
@@ -131,14 +150,14 @@ const StaffPage = () => {
   };
 
   const handleDeactivateStaff = (staff: StaffMember) => {
-    setShowDeactivateConfirm({ staffId: staff.id, name: staff.name });
+    setShowDeactivateConfirm({ staffId: staff.id, name: staff.name, active: staff.active });
   };
 
   const handleConfirmDeactivate = async () => {
     if (!showDeactivateConfirm?.staffId) return;
     try {
-      await api.put(`/staff/users/${showDeactivateConfirm.staffId}`, { active: false });
-      toast({ id: 'staff-deactivated', title: t('success'), description: t('staffDeactivated'), variant: 'success' });
+      const res = await api.delete(`/staff/users/${showDeactivateConfirm.staffId}`);
+      toast({ id: 'staff-toggled', title: t('success'), description: t(res.data?.active ? 'staffReactivated' : 'staffDeactivated'), variant: 'success' });
       refetch();
     } catch (err: any) {
       const msg = err?.response?.data?.error?.message || err?.response?.data?.error || t('serverError');
@@ -169,7 +188,7 @@ const StaffPage = () => {
           <h2 className="text-lg font-medium text-[#0F172A] mb-4">{editingStaff ? t('editStaff') : t('addStaff')}</h2>
           <form onSubmit={handleAddStaff} className="space-y-4">
             <Input placeholder={t('name')} value={formName} onChange={(e) => setFormName(e.target.value)} required />
-            <Input type="email" placeholder={t('email')} value={formEmail} onChange={(e) => setFormEmail(e.target.value)} required />
+            <Input type="email" placeholder={t('email')} value={formEmail} onChange={(e) => setFormEmail(e.target.value)} required disabled={!!editingStaff} />
             <Input
               type="password"
               placeholder={editingStaff ? t('passwordOptional') : t('password')}
@@ -178,9 +197,9 @@ const StaffPage = () => {
               required={!editingStaff}
             />
             <Select
-                value={formRole}
-                onChange={(e: any) => setFormRole(e.target.value)}
-                options={[{value: 'MANAGER', label: t('roleManager')}, {value: 'SALESMAN', label: t('roleSalesman')}, {value: 'ACCOUNTANT', label: t('roleAccountant')}]}
+              value={formRole}
+              onChange={(e: any) => { const r = e?.target?.value ?? e; setFormRole(r); setPageChecks(checksFor(r)); }}
+              options={[{ value: 'MANAGER', label: t('roleManager') }, { value: 'SALESMAN', label: t('roleSalesman') }, { value: 'ACCOUNTANT', label: t('roleAccountant') }]}
             />
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700 mb-2">{t('allowedPages')}</label>
@@ -188,7 +207,7 @@ const StaffPage = () => {
                 {PAGE_KEYS.map(key => (
                   <label key={key} className="flex items-center gap-2 cursor-pointer select-none">
                     <Checkbox checked={!!pageChecks[key]} onChange={(checked) => setPageChecks(prev => ({ ...prev, [key]: !!checked }))} />
-                    <span className="text-sm">{t(`nav.${key}`)}</span>
+                    <span className="text-sm">{pageLabel(key)}</span>
                   </label>
                 ))}
               </div>
@@ -200,7 +219,7 @@ const StaffPage = () => {
           </form>
         </Card>
       ) : (
-        <Button onClick={resetForm} className="mb-4">
+        <Button onClick={openAddForm} className="mb-4">
           {t('addStaff')}
         </Button>
       )}
@@ -226,7 +245,7 @@ const StaffPage = () => {
                   <td className="px-4 py-3 text-sm"><span className={getRoleClassName(s.role)}>{getRoleLabel(s.role, t)}</span></td>
                   <td className="px-4 py-3 text-sm max-w-xs">
                     <div className="flex flex-wrap gap-1">
-                      {effectivePages.map(key => <span key={key} className={getPageClassName(true)}>{t(`nav.${key}`)}</span>)}
+                      {effectivePages.map(key => <span key={key} className={getPageClassName(true)}>{pageLabel(key)}</span>)}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm">{s.active ? <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">{t('active')}</span> : <span className="bg-red-100 text-red-800 px-2 py-1 rounded text-xs">{t('deactivated')}</span>}</td>
@@ -275,11 +294,11 @@ const StaffPage = () => {
       {showDeactivateConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <Card className="p-6 max-w-md w-full">
-            <h2 className="text-lg font-medium text-[#0F172A] mb-4">{showDeactivateConfirm.name.includes('Deactivated') ? t('reactivate') : t('deactivateStaff')}</h2>
-            <p className="text-gray-600 mb-6 text-sm">{showDeactivateConfirm.name.includes('Deactivated') ? t('reactivateConfirm', { name: showDeactivateConfirm.name }) : t('deactivateConfirm', { name: showDeactivateConfirm.name })}</p>
+            <h2 className="text-lg font-medium text-[#0F172A] mb-4">{showDeactivateConfirm.active ? t('deactivateStaff') : t('reactivate')}</h2>
+            <p className="text-gray-600 mb-6 text-sm">{showDeactivateConfirm.active ? t('deactivateConfirm', { name: showDeactivateConfirm.name }) : t('reactivateConfirm', { name: showDeactivateConfirm.name })}</p>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setShowDeactivateConfirm(null)}>{t('cancel')}</Button>
-              <Button onClick={handleConfirmDeactivate} className="bg-red-600 hover:bg-red-700 text-white">{showDeactivateConfirm.name.includes('Deactivated') ? t('reactivate') : t('deactivate')}</Button>
+              <Button onClick={handleConfirmDeactivate} className={showDeactivateConfirm.active ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'}>{showDeactivateConfirm.active ? t('deactivate') : t('reactivate')}</Button>
             </div>
           </Card>
         </div>
