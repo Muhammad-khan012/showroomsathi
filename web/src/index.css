@@ -24,13 +24,26 @@
     --text: #0F172A;
   }
 
+  html.dark {
+    --surface: #0F172A;
+    --text: #F8FAFC;
+  }
+
   body {
     @apply bg-surface text-text antialiased;
     font-family: 'Inter', system-ui, sans-serif;
   }
 
+  html.dark body {
+    @apply bg-[#0F172A] text-[#F8FAFC];
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply text-text font-semibold tracking-tight;
+  }
+
+  html.dark h1, html.dark h2, html.dark h3, html.dark h4, html.dark h5, html.dark h6 {
+    @apply text-[#F8FAFC];
   }
 
   .lang-ur {

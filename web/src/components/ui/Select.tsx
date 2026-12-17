@@ -16,7 +16,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={selectId} className="block text-sm font-medium text-[#0F172A] mb-1.5">
+          <label htmlFor={selectId} className="block text-sm font-medium text-[#0F172A] mb-1.5 dark:text-[#F8FAFC]">
             {label}
           </label>
         )}
@@ -24,7 +24,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           <select
             id={selectId}
             ref={ref}
-            className={`block w-full rounded-xl border bg-white px-3.5 py-2.5 text-[#0F172A] placeholder-gray-400 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] disabled:bg-gray-100 disabled:pointer-events-none appearance-none pr-10 ${
+            className={`block w-full rounded-xl border bg-white px-3.5 py-2.5 text-[#0F172A] placeholder-gray-400 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] disabled:bg-gray-100 disabled:pointer-events-none appearance-none pr-10 dark:bg-[#1E293B] dark:border-[#334155] dark:text-[#F8FAFC] dark:disabled:bg-gray-800 ${
               error ? 'border-[#DC2626]' : 'border-gray-300'
             } ${className}`}
             {...props}

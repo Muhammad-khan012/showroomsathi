@@ -12,12 +12,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const base = 'inline-flex items-center justify-center rounded-xl font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none';
 
     const variants: Record<string, string> = {
-      primary: 'bg-[#1E3A8A] text-white hover:bg-[#1E40AF] focus:ring-[#1E3A8A]/30',
-      outline: 'border border-gray-300 text-[#0F172A] hover:bg-gray-100 focus:ring-[#1E3A8A]/30',
-      ghost: 'text-gray-600 hover:bg-gray-100 hover:text-[#0F172A] focus:ring-[#1E3A8A]/30',
+      primary: 'bg-[#1E3A8A] text-white hover:bg-[#1E40AF] focus:ring-[#1E3A8A]/30 dark:bg-[#1E3A8A] dark:hover:bg-[#1E40AF]',
+      outline: 'border border-gray-300 text-[#0F172A] hover:bg-gray-100 focus:ring-[#1E3A8A]/30 dark:border-[#334155] dark:text-[#F8FAFC] dark:hover:bg-[#334155]',
+      ghost: 'text-gray-600 hover:bg-gray-100 hover:text-[#0F172A] focus:ring-[#1E3A8A]/30 dark:text-[#F8FAFC] dark:hover:bg-[#334155] dark:hover:text-[#F8FAFC]',
       success: 'bg-[#16A34A] text-white hover:bg-[#159A43] focus:ring-[#16A34A]/30',
       danger: 'bg-[#DC2626] text-white hover:bg-[#B91C1C] focus:ring-[#DC2626]/30',
-      link: 'text-[#1E3A8A] hover:underline focus:ring-none',
+      link: 'text-[#1E3A8A] hover:underline focus:ring-none dark:text-[#60A5FA]',
     };
 
     const sizes: Record<string, string> = {

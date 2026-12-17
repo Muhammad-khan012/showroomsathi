@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import logo from '../../assets/logo.svg';
 import logoMark from '../../assets/logo-mark.svg';
+import { ThemeProvider, useTheme } from '../theme/ThemeContext';
 const MENU_ITEMS = [
   { key: 'dashboard', path: '/dashboard', icon: LayoutDashboard, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
   { key: 'inventory', path: '/inventory', icon: Car, roles: ['OWNER', 'MANAGER', 'SALESMAN'] },
@@ -42,25 +43,10 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
   const [profileOpen, setProfileOpen] = React.useState(false);
   const [notifOpen, setNotifOpen] = React.useState(false);
 
-  // Dark mode
-  const [darkMode, setDarkMode] = React.useState(() => {
-    try {
-      const stored = localStorage.getItem('ss_darkMode');
-      if (stored !== null) return stored === 'true';
-    } catch {}
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
-
-  React.useEffect(() => {
-    if (darkMode) document.documentElement.classList.add('dark');
-    else document.documentElement.classList.remove('dark');
-    try {
-      localStorage.setItem('ss_darkMode', String(darkMode));
-    } catch {}
-  }, [darkMode]);
-
   const language = i18nInstance.language || 'en';
   const dir = getLanguageDir(language);
+
+  const { toggleTheme } = useTheme();
 
   const toggleLang = () => {
     i18nInstance.changeLanguage(language === 'en' ? 'ur' : 'en');
@@ -105,7 +91,8 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
   }, [language, dir]);
 
   return (
-    <div className="min-h-screen bg-surface text-text" dir={dir} lang={language}>
+    <ThemeProvider>
+      <div className="min-h-screen bg-surface text-text" dir={dir} lang={language}>
       {/* Mobile top bar */}
       <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b shadow-sm z-40 dark:bg-gray-800 dark:border-gray-700">
         <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="text-gray-600 hover:text-gray-900 dark:text-gray-300">
@@ -224,7 +211,7 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
             <button onClick={toggleLang} className="px-3 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 border border-gray-200 dark:text-gray-300 dark:hover:bg-gray-700 dark:border-gray-600">
               {language === 'en' ? 'اردو' : 'EN'}
             </button>
-            <button onClick={() => setDarkMode(!darkMode)} className="p-2 text-gray-600 hover:text-gray-900 relative dark:text-gray-300 dark:hover:text-white">
+            <button onClick={toggleTheme} className="p-2 text-gray-600 hover:text-gray-900 relative dark:text-gray-300 dark:hover:text-white">
               <Moon className="w-5 h-5" />
             </button>
 
@@ -285,6 +272,7 @@ export const ShellLayout = ({}: ShellLayoutProps) => {
         <Outlet />
       </div>
     </div>
+    </ThemeProvider>
   );
 };
 

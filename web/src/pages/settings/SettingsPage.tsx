@@ -9,6 +9,7 @@ import { Avatar } from '../../components/ui/Avatar';
 import { api } from '../../lib/api';
 import { useAuth } from '../../components/auth/AuthContext';
 import { toast } from '../../components/ui/Toast';
+import { useTheme } from '../../components/theme/ThemeContext';
 
 const SettingsPage = () => {
   const { t, i18n: i18nInstance } = useTranslation();
@@ -16,21 +17,7 @@ const SettingsPage = () => {
   const queryClient = useQueryClient();
   const language = i18nInstance.language || 'en';
 
-  // Dark mode - persist to localStorage and apply to document
-  const [darkMode, setDarkMode] = React.useState(() => {
-    const stored = localStorage.getItem('darkMode');
-    if (stored !== null) return JSON.parse(stored);
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
-
-  React.useEffect(() => {
-    localStorage.setItem('darkMode', JSON.stringify(darkMode));
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [darkMode]);
+  const { darkMode, toggleTheme } = useTheme();
 
   // Fetch showroom settings
   const { data: showroomData } = useQuery({
@@ -108,7 +95,7 @@ const SettingsPage = () => {
                   <span className="text-sm font-medium text-gray-600">{t('darkMode') || 'Dark Mode'}</span>
                   <p className="text-xs text-gray-500">Switch between light and dark themes</p>
                 </div>
-                <Switch checked={darkMode} onCheckedChange={setDarkMode} />
+                <Switch checked={darkMode} onCheckedChange={toggleTheme} />
               </div>
               <div className="flex items-center justify-between">
                 <div>
