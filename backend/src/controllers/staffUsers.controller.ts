@@ -86,12 +86,46 @@ export async function resetStaffPassword(req: Request, res: Response) {
   try {
     const requesterRole = (req as any).user?.role;
     if (requesterRole !== 'OWNER') return res.status(403).json({ error: 'Forbidden' });
+    const showroomId = (req as any).user?.showroomId;
     const { id } = req.params;
     const schema = z.object({ password: z.string().min(8) });
     const data = schema.parse(req.body);
+
+    const membership = await prisma.userShowroom.findFirst({ where: { userId: id, showroomId } });
+    if (!membership) return res.status(404).json({ error: 'Not found' });
+
     const hash = await bcrypt.hash(data.password, 10);
     await prisma.user.update({ where: { id }, data: { passwordHash: hash } });
     res.json({ ok: true });
+  } catch (err: any) {
+    if (err instanceof z.ZodError) return res.status(400).json({ error: err.errors });
+    res.status(500).json({ error: 'Internal server error' });
+  }
+}
+
+export async function deactivateStaffUser(req: Request, res: Response) {
+  try {
+    const requesterRole = (req as any).user?.role;
+    if (requesterRole !== 'OWNER') return res.status(403).json({ error: 'Forbidden' });
+    const showroomId = (req as any).user?.showroomId;
+    const requesterId = (req as any).user?.userId;
+    const { id } = req.params;
+
+    if (id === requesterId) {
+      return res.status(400).json({ error: 'Cannot deactivate own account' });
+    }
+
+    const membership = await prisma.userShowroom.findFirst({ where: { userId: id, showroomId } });
+    if (!membership) return res.status(404).json({ error: 'Not found' });
+
+    const targetUser = await prisma.user.findUnique({ where: { id } });
+    if (!targetUser) return res.status(404).json({ error: 'Not found' });
+
+    // Toggle active status
+    const newActiveStatus = !targetUser.active;
+    await prisma.user.update({ where: { id }, data: { active: newActiveStatus } });
+
+    res.json({ ok: true, active: newActiveStatus, message: newActiveStatus ? 'User reactivated' : 'User deactivated' });
   } catch (err: any) {
     if (err instanceof z.ZodError) return res.status(400).json({ error: err.errors });
     res.status(500).json({ error: 'Internal server error' });

@@ -347,5 +347,18 @@
   "nav.notifications": "نوٹیفیکیشنز",
   "nav.auditLog": "آڈیٹ لاگ",
   "nav.reports": "رپورٹس",
-  "nav.settings": "ترتیبات"
+  "nav.settings": "ترتیبات",
+  "saveChanges": "تبدیلیاں محفوظ کریں",
+  "staffAdded": "کمیابی کا رکن کامیابی سے شامل ہو گیا",
+  "staffUpdated": "کمیابی کا رکن کامیابی سے اپڈیٹ ہو گیا",
+  "staffDeactivated": "کمیابی کا رکن کامیابی سے غیر فعال ہو گیا",
+  "staffReactivated": "کمیابی کا رکن کامیابی سے دوبارہ فعال ہو گیا",
+  "passwordReset": "پاس ورڈ کامیابی سے ریسیٹ ہو گیا",
+  "deactivateStaff": "کمیابی کو غیر فعال کریں",
+  "reactivateStaff": "کمیابی کو دوبارہ فعال کریں",
+  "deactivateConfirm": "کیا آپ یقینی طور پر {name} کو غیر فعال کرنا چاہتے ہیں؟",
+  "reactivateConfirm": "کیا آپ یقینی طور پر {name} کو دوبارہ فعال کرنا چاہتے ہیں؟",
+  "resetPasswordConfirm": "{name} کے لیے نئی پاس ورڈ درج کریں",
+  "passwordOptional": "نئی پاس ورڈ (اختیاری)",
+  "newPassword": "نئی پاس ورڈ"
 }

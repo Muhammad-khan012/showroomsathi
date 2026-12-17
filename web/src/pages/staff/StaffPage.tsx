@@ -10,6 +10,7 @@ import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { Select } from '../../components/ui/Select';
+import { toast } from '../../components/ui/Toast';
 
 const PAGE_KEYS = ['dashboard', 'inventory', 'leads', 'sales', 'purchases', 'installments', 'payments', 'cheques', 'expenses', 'brokers', 'notifications', 'audit', 'reports', 'staff', 'settings'];
 
@@ -41,23 +42,33 @@ const getRoleLabel = (role: string, t: any) => {
   return role;
 };
 
+const getEffectivePages = (staff: StaffMember): string[] => {
+  const DEFAULTS: Record<string, string[]> = {
+    MANAGER: ['dashboard','inventory','leads','sales','purchases','installments','payments','cheques','expenses','brokers','notifications','audit','reports'],
+    SALESMAN: ['dashboard','inventory','leads','sales'],
+    ACCOUNTANT: ['dashboard','payments','cheques','expenses','installments','reports','brokers'],
+  };
+  return staff.allowedPages?.length ? staff.allowedPages : (DEFAULTS[staff.role] ?? []);
+};
+
 const StaffPage = () => {
   const { user } = useAuth();
   const { t } = useTranslation();
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
-  const [showResetPassword, setShowResetPassword] = useState(false);
+  const [showResetPassword, setShowResetPassword] = useState<{ staffId: string | null; name: string } | null>(null);
   const [formName, setFormName] = useState('');
   const [formEmail, setFormEmail] = useState('');
   const [formPassword, setFormPassword] = useState('');
   const [formRole, setFormRole] = useState<string>('SALESMAN');
   const [pageChecks, setPageChecks] = useState<Record<string, boolean>>({});
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState<{ staffId: string | null; name: string } | null>(null);
+  const [showDeactivateConfirm, setShowDeactivateConfirm] = useState<{ staffId: string | null; name: string } | null>(null);
+  const [resetPasswordValue, setResetPasswordValue] = useState('');
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['staff', user?.id],
     queryFn: async () => {
-      const res = await api.get('/staff/employees');
+      const res = await api.get('/staff/users');
       return res.data;
     },
     enabled: !!user,
@@ -66,36 +77,43 @@ const StaffPage = () => {
   if (isLoading) return <div className="p-6"><h1 className="text-2xl font-bold mb-6">{t('staff')}</h1><Skeleton className="h-64" /></div>;
   if (error) return <div className="p-6"><h1 className="text-2xl font-bold mb-6">{t('staff')}</h1><div className="text-red-600">Error loading. <button onClick={() => refetch()} className="text-primary-600 hover:underline ml-2">Retry</button></div></div>;
 
-  const items = data?.employees || data || [];
+  const items = data?.users || data || [];
 
-  const initializePageChecks = (staff: StaffMember) => {
-    const checks: Record<string, boolean> = {};
-    PAGE_KEYS.forEach(key => {
-      checks[key] = staff.allowedPages?.includes(key) ?? false;
-    });
-    return checks;
+  const resetForm = () => {
+    setEditingStaff(null);
+    setFormName('');
+    setFormEmail('');
+    setFormPassword('');
+    setFormRole('SALESMAN');
+    setPageChecks({});
+    setShowAddStaff(false);
   };
 
   const handleAddStaff = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formName || !formEmail || !formPassword || !formRole) return;
+    if (!formName || !formEmail || (!editingStaff && !formPassword) || !formRole) return;
     const pages = Object.keys(pageChecks).filter(k => pageChecks[k]);
     try {
-      await api.post('/api/v1/staff/users', {
-        name: formName,
-        email: formEmail,
-        password: formPassword,
-        role: formRole,
-        allowedPages: pages,
-      });
-      setShowAddStaff(false);
-      setFormName('');
-      setFormEmail('');
-      setFormPassword('');
-      setFormRole('SALESMAN');
-      setPageChecks({});
+      if (editingStaff) {
+        const payload: any = { name: formName, role: formRole, allowedPages: pages };
+        if (formPassword) payload.password = formPassword;
+        await api.put(`/staff/users/${editingStaff.id}`, payload);
+        toast({ id: 'staff-updated', title: t('success'), description: t('staffUpdated'), variant: 'success' });
+      } else {
+        await api.post('/staff/users', {
+          name: formName,
+          email: formEmail,
+          password: formPassword,
+          role: formRole,
+          allowedPages: pages,
+        });
+        toast({ id: 'staff-added', title: t('success'), description: t('staffAdded'), variant: 'success' });
+      }
+      resetForm();
       refetch();
     } catch (err: any) {
+      const msg = err?.response?.data?.error?.message || err?.response?.data?.error || t('serverError');
+      toast({ id: 'staff-error', title: t('error'), description: msg, variant: 'destructive' });
     }
   };
 
@@ -105,22 +123,41 @@ const StaffPage = () => {
     setFormName(staff.name);
     setFormEmail(staff.email);
     setFormRole(staff.role);
+    setFormPassword('');
     const checks: Record<string, boolean> = {};
-    PAGE_KEYS.forEach(k => { checks[k] = staff.allowedPages?.includes(k) ?? false; });
+    const effectivePages = getEffectivePages(staff);
+    PAGE_KEYS.forEach(k => { checks[k] = effectivePages.includes(k); });
     setPageChecks(checks);
   };
 
-  const handleDeleteStaff = (staff: StaffMember) => {
-    setShowDeleteConfirm({ staffId: staff.id, name: staff.name });
+  const handleDeactivateStaff = (staff: StaffMember) => {
+    setShowDeactivateConfirm({ staffId: staff.id, name: staff.name });
   };
 
-  const handleConfirmDelete = async () => {
-    if (!showDeleteConfirm?.staffId) return;
+  const handleConfirmDeactivate = async () => {
+    if (!showDeactivateConfirm?.staffId) return;
     try {
-      await api.delete(`/api/v1/staff/users/${showDeleteConfirm.staffId}`);
+      await api.put(`/staff/users/${showDeactivateConfirm.staffId}`, { active: false });
+      toast({ id: 'staff-deactivated', title: t('success'), description: t('staffDeactivated'), variant: 'success' });
       refetch();
-    } catch (err) {}
-    setShowDeleteConfirm(null);
+    } catch (err: any) {
+      const msg = err?.response?.data?.error?.message || err?.response?.data?.error || t('serverError');
+      toast({ id: 'deactivate-error', title: t('error'), description: msg, variant: 'destructive' });
+    }
+    setShowDeactivateConfirm(null);
+  };
+
+  const handleResetPassword = async () => {
+    if (!showResetPassword?.staffId || !resetPasswordValue || resetPasswordValue.length < 8) return;
+    try {
+      await api.post(`/staff/users/${showResetPassword.staffId}/reset-password`, { password: resetPasswordValue });
+      toast({ id: 'password-reset', title: t('success'), description: t('passwordReset'), variant: 'success' });
+      setShowResetPassword(null);
+      setResetPasswordValue('');
+    } catch (err: any) {
+      const msg = err?.response?.data?.error?.message || err?.response?.data?.error || t('serverError');
+      toast({ id: 'reset-error', title: t('error'), description: msg, variant: 'destructive' });
+    }
   };
 
   return (
@@ -133,7 +170,13 @@ const StaffPage = () => {
           <form onSubmit={handleAddStaff} className="space-y-4">
             <Input placeholder={t('name')} value={formName} onChange={(e) => setFormName(e.target.value)} required />
             <Input type="email" placeholder={t('email')} value={formEmail} onChange={(e) => setFormEmail(e.target.value)} required />
-            <Input type="password" placeholder={t('password')} value={formPassword} onChange={(e) => setFormPassword(e.target.value)} required />
+            <Input
+              type="password"
+              placeholder={editingStaff ? t('passwordOptional') : t('password')}
+              value={formPassword}
+              onChange={(e) => setFormPassword(e.target.value)}
+              required={!editingStaff}
+            />
             <Select
                 value={formRole}
                 onChange={(e: any) => setFormRole(e.target.value)}
@@ -151,13 +194,13 @@ const StaffPage = () => {
               </div>
             </div>
             <div className="flex gap-2">
-              <Button type="button" variant="outline" onClick={() => setShowAddStaff(false)}>{t('cancel')}</Button>
+              <Button type="button" variant="outline" onClick={resetForm}>{t('cancel')}</Button>
               <Button type="submit" className="btn-primary">{editingStaff ? t('saveChanges') : t('save')}</Button>
             </div>
           </form>
         </Card>
       ) : (
-        <Button onClick={() => { setEditingStaff(null); setShowAddStaff(true); }} className="mb-4">
+        <Button onClick={resetForm} className="mb-4">
           {t('addStaff')}
         </Button>
       )}
@@ -175,21 +218,31 @@ const StaffPage = () => {
           </thead>
           <tbody className="divide-y divide-gray-100">
             {items.map((s: StaffMember) => {
-              const checks = initializePageChecks(s);
+              const effectivePages = getEffectivePages(s);
+              const isCurrentUser = s.id === user?.id;
               return (
                 <tr key={s.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3 text-sm">{s.name}</td>
                   <td className="px-4 py-3 text-sm"><span className={getRoleClassName(s.role)}>{getRoleLabel(s.role, t)}</span></td>
                   <td className="px-4 py-3 text-sm max-w-xs">
                     <div className="flex flex-wrap gap-1">
-                      {PAGE_KEYS.map(key => <span key={key} className={getPageClassName(checks[key])}>{t(`nav.${key}`)}</span>)}
+                      {effectivePages.map(key => <span key={key} className={getPageClassName(true)}>{t(`nav.${key}`)}</span>)}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm">{s.active ? <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">Active</span> : <span className="bg-red-100 text-red-800 px-2 py-1 rounded text-xs">Deactivated</span>}</td>
+                  <td className="px-4 py-3 text-sm">{s.active ? <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">{t('active')}</span> : <span className="bg-red-100 text-red-800 px-2 py-1 rounded text-xs">{t('deactivated')}</span>}</td>
                   <td className="px-4 py-3 text-sm space-x-2">
-                    <button onClick={() => handleEditStaff(s)} className="text-sm text-blue-600 hover:underline">{t('edit')}</button>
-                    <button onClick={() => setShowResetPassword(true)} className="text-sm text-orange-600 hover:underline">{t('resetPassword')}</button>
-                    <button onClick={() => handleDeleteStaff(s)} className="text-sm text-red-600 hover:underline">{t('delete')}</button>
+                    {!isCurrentUser && (
+                      <button onClick={() => handleEditStaff(s)} className="text-sm text-blue-600 hover:underline">{t('edit')}</button>
+                    )}
+                    {!isCurrentUser && (
+                      <button onClick={() => setShowResetPassword({ staffId: s.id, name: s.name })} className="text-sm text-orange-600 hover:underline">{t('resetPassword')}</button>
+                    )}
+                    {!isCurrentUser && s.active && (
+                      <button onClick={() => handleDeactivateStaff(s)} className="text-sm text-red-600 hover:underline">{t('deactivate')}</button>
+                    )}
+                    {!isCurrentUser && !s.active && (
+                      <button onClick={() => handleDeactivateStaff(s)} className="text-sm text-green-600 hover:underline">{t('reactivate')}</button>
+                    )}
                   </td>
                 </tr>
               );
@@ -203,18 +256,30 @@ const StaffPage = () => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <Card className="p-6 max-w-md w-full">
             <h2 className="text-lg font-medium text-[#0F172A] mb-4">{t('resetPassword')}</h2>
-            <Button onClick={() => setShowResetPassword(false)}>{t('close')}</Button>
+            <p className="text-sm text-gray-600 mb-4">{t('resetPasswordConfirm', { name: showResetPassword.name })}</p>
+            <Input
+              type="password"
+              placeholder={t('newPassword')}
+              value={resetPasswordValue}
+              onChange={(e) => setResetPasswordValue(e.target.value)}
+              className="mb-4"
+            />
+            <p className="text-xs text-gray-500 mb-4">{t('passwordHint')}</p>
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" onClick={() => { setShowResetPassword(null); setResetPasswordValue(''); }}>{t('cancel')}</Button>
+              <Button onClick={handleResetPassword} disabled={resetPasswordValue.length < 8} className="btn-primary">{t('resetPassword')}</Button>
+            </div>
           </Card>
         </div>
       )}
-      {showDeleteConfirm && (
+      {showDeactivateConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <Card className="p-6 max-w-md w-full">
-            <h2 className="text-lg font-medium text-[#0F172A] mb-4">Delete Staff Member</h2>
-            <p className="text-gray-600 mb-6 text-sm">Are you sure you want to delete {showDeleteConfirm?.name}?</p>
+            <h2 className="text-lg font-medium text-[#0F172A] mb-4">{showDeactivateConfirm.name.includes('Deactivated') ? t('reactivate') : t('deactivateStaff')}</h2>
+            <p className="text-gray-600 mb-6 text-sm">{showDeactivateConfirm.name.includes('Deactivated') ? t('reactivateConfirm', { name: showDeactivateConfirm.name }) : t('deactivateConfirm', { name: showDeactivateConfirm.name })}</p>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setShowDeleteConfirm(null)}>{t('cancel')}</Button>
-              <Button onClick={() => handleConfirmDelete()} className="bg-red-600 hover:bg-red-700 text-white">Delete</Button>
+              <Button variant="outline" onClick={() => setShowDeactivateConfirm(null)}>{t('cancel')}</Button>
+              <Button onClick={handleConfirmDeactivate} className="bg-red-600 hover:bg-red-700 text-white">{showDeactivateConfirm.name.includes('Deactivated') ? t('reactivate') : t('deactivate')}</Button>
             </div>
           </Card>
         </div>

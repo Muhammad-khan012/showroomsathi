@@ -347,5 +347,18 @@
   "nav.notifications": "Notifications",
   "nav.auditLog": "Audit Log",
   "nav.reports": "Reports",
-  "nav.settings": "Settings"
+  "nav.settings": "Settings",
+  "saveChanges": "Save Changes",
+  "staffAdded": "Staff member added successfully",
+  "staffUpdated": "Staff member updated successfully",
+  "staffDeactivated": "Staff member deactivated successfully",
+  "staffReactivated": "Staff member reactivated successfully",
+  "passwordReset": "Password reset successfully",
+  "deactivateStaff": "Deactivate Staff",
+  "reactivateStaff": "Reactivate Staff",
+  "deactivateConfirm": "Are you sure you want to deactivate {name}?",
+  "reactivateConfirm": "Are you sure you want to reactivate {name}?",
+  "resetPasswordConfirm": "Enter a new password for {name}",
+  "passwordOptional": "New password (optional)",
+  "newPassword": "New Password"
 }

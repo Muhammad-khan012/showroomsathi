@@ -19,7 +19,7 @@ const MENU_ITEMS = [
   { key: 'payments', path: '/payments', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
   { key: 'cheques', path: '/cheques', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
   { key: 'expenses', path: '/expenses', icon: DollarSign, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
-  // Documents removed: no backend endpoint exists  { key: 'staff', path: '/staff', icon: Users, roles: ['OWNER', 'MANAGER'] },
+  { key: 'staff', path: '/staff', icon: Users, roles: ['OWNER'] },
   { key: 'brokers', path: '/brokers', icon: Users, roles: ['OWNER', 'MANAGER', 'ACCOUNTANT'] },
   { key: 'notifications', path: '/notifications', icon: Bell, roles: ['OWNER', 'MANAGER', 'SALESMAN', 'ACCOUNTANT'] },
   { key: 'auditLog', path: '/audit-log', icon: Shield, roles: ['OWNER'] },
